@@ -372,6 +372,7 @@
     return '<section class="sample-profile-overview sample-profile-overview--' + group + '" aria-labelledby="sample-overview-title"><div class="sample-overview-heading"><div><span>' + esc(labels.eyebrow) + '</span><h2 id="sample-overview-title">' + esc(labels.title) + '</h2><p>' + esc(labels.description) + '</p></div><span class="sample-overview-count">' + String(profile.highlights.length).padStart(2,'0') + ' sample areas</span></div><div class="sample-overview-cards">' + cards + '</div>' + focusNote(profile) + '</section>';
   }
   function profileOverviewMarkup(profile) {
+    if (window.PSHeroV2 && window.PSHeroV2.has(profile)) return window.PSHeroV2.markup(profile);
     return '<div class="sample-profile-overview-page">' + profileHeroMarkup(profile) + profileOverviewSupport(profile) + '</div>';
   }
   function rendererMarkup(profile) {
