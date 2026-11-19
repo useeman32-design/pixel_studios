@@ -100,6 +100,50 @@
     media:'Formats, channels and cadence'
   };
 
+
+  /* ------------------------------------------------------------- look ------
+   * Each niche gets its own palette and surface treatment, so a bakery, a
+   * barbershop and a law practice no longer share one neutral skin.
+   */
+  var LOOKS = {
+    bakery:      { accent:'#B4632C', deep:'#7C3D14', paper:'#FDF7EE', card:'#FFFFFF', ink:'#241A12', muted:'#6B5949', line:'#EFE0CE' },
+    cafe:        { accent:'#8A5A34', deep:'#5C3820', paper:'#FAF5EC', card:'#FFFFFF', ink:'#241B14', muted:'#6A594A', line:'#EADFD0' },
+    restaurant:  { accent:'#A33A24', deep:'#6E2415', paper:'#FCF6F1', card:'#FFFFFF', ink:'#251714', muted:'#6E5A54', line:'#EEDCD4' },
+    catering:    { accent:'#6E7A34', deep:'#48511C', paper:'#FAFAF2', card:'#FFFFFF', ink:'#1F2413', muted:'#5F654C', line:'#E4E6D2' },
+    barber:      { accent:'#C7402F', deep:'#8E2A1E', paper:'#12161A', card:'#1B2126', ink:'#F1EEEA', muted:'#A9B2B8', line:'#2B333A', mode:'dark' },
+    salon:       { accent:'#A4517B', deep:'#74324F', paper:'#FDF6F9', card:'#FFFFFF', ink:'#28161F', muted:'#6E5661', line:'#F0DCE6' },
+    legal:       { accent:'#1F4D3F', deep:'#123228', paper:'#F7FAF8', card:'#FFFFFF', ink:'#141E1A', muted:'#55655F', line:'#DEE7E2' },
+    finance:     { accent:'#22436B', deep:'#132A47', paper:'#F6F9FC', card:'#FFFFFF', ink:'#131C27', muted:'#55646F', line:'#DCE4EC' },
+    people:      { accent:'#3B4E9B', deep:'#24316B', paper:'#F7F8FD', card:'#FFFFFF', ink:'#171C2C', muted:'#5B6272', line:'#E0E3F0' },
+    coaching:    { accent:'#A5601F', deep:'#74400F', paper:'#FCF8F2', card:'#FFFFFF', ink:'#231C14', muted:'#6A5D4E', line:'#EEE2D2' },
+    education:   { accent:'#1D5C8C', deep:'#0F3C60', paper:'#F5F9FC', card:'#FFFFFF', ink:'#13222E', muted:'#546575', line:'#DBE6EF' },
+    community:   { accent:'#B85C2E', deep:'#833B17', paper:'#FDF8F3', card:'#FFFFFF', ink:'#231913', muted:'#6B594C', line:'#F0E0D4' },
+    library:     { accent:'#7A2E3A', deep:'#501A24', paper:'#FBF7F5', card:'#FFFFFF', ink:'#241417', muted:'#6B565A', line:'#EDDCDB' },
+    creative:    { accent:'#6A4B9A', deep:'#4A3073', paper:'#F9F7FD', card:'#FFFFFF', ink:'#1E172B', muted:'#655C74', line:'#E6DFF1' },
+    photo:       { accent:'#A9791F', deep:'#77520C', paper:'#FBF9F4', card:'#FFFFFF', ink:'#211D15', muted:'#67604F', line:'#E9E3D3' },
+    property:    { accent:'#2E5B4C', deep:'#1B3C31', paper:'#F7FAF8', card:'#FFFFFF', ink:'#151D1A', muted:'#56635E', line:'#DFE7E2' },
+    build:       { accent:'#3A5A70', deep:'#24404F', paper:'#F6F9FA', card:'#FFFFFF', ink:'#141F26', muted:'#556570', line:'#DCE6EB' },
+    retail:      { accent:'#B4562F', deep:'#7F3617', paper:'#FCF8F4', card:'#FFFFFF', ink:'#231A14', muted:'#6A5A4F', line:'#EEE0D5' },
+    produce:     { accent:'#4A7A3A', deep:'#2F5423', paper:'#F8FBF5', card:'#FFFFFF', ink:'#18220F', muted:'#5B6752', line:'#E1E9D9' },
+    auto:        { accent:'#1F6A78', deep:'#114B56', paper:'#F6FAFB', card:'#FFFFFF', ink:'#13242A', muted:'#556A70', line:'#DBE7EA' },
+    travel:      { accent:'#1F6A78', deep:'#114B56', paper:'#F6FAFB', card:'#FFFFFF', ink:'#13242A', muted:'#556A70', line:'#DBE7EA' },
+    home:        { accent:'#A85B1E', deep:'#773B0D', paper:'#FCF8F3', card:'#FFFFFF', ink:'#231B13', muted:'#6B5C4D', line:'#EFE1D2' },
+    care:        { accent:'#0F7C74', deep:'#07605A', paper:'#F4FAF9', card:'#FFFFFF', ink:'#12211F', muted:'#516661', line:'#DAE8E5' },
+    software:    { accent:'#3D5BC7', deep:'#243A8F', paper:'#F6F8FE', card:'#FFFFFF', ink:'#14192B', muted:'#566078', line:'#DFE3F2' },
+    events:      { accent:'#9E3F72', deep:'#712650', paper:'#FCF6FA', card:'#FFFFFF', ink:'#241521', muted:'#6C5462', line:'#EFDCE7' },
+    security:    { accent:'#3C8C9C', deep:'#1F6675', paper:'#0F1418', card:'#181F24', ink:'#EDF2F3', muted:'#A2AFB5', line:'#28323A', mode:'dark' },
+    media:       { accent:'#7A3E86', deep:'#55255F', paper:'#FBF7FC', card:'#FFFFFF', ink:'#221626', muted:'#675A6C', line:'#EADFEE' },
+    film:        { accent:'#C8942F', deep:'#8E6710', paper:'#141416', card:'#1D1D20', ink:'#F2EFE8', muted:'#ADA79C', line:'#2B2B30', mode:'dark' },
+    office:      { accent:'#37474F', deep:'#22303A', paper:'#F7F9FA', card:'#FFFFFF', ink:'#151C21', muted:'#566268', line:'#DDE5E8' }
+  };
+
+  function lookStyle(variant) {
+    var look = LOOKS[variant] || LOOKS.office;
+    return '--profile-accent:' + look.accent + ';--profile-accent-deep:' + look.deep +
+      ';--hv2-ink:' + look.ink + ';--hv2-muted:' + look.muted + ';--hv2-paper:' + look.paper +
+      ';--hv2-card:' + look.card + ';--hv2-line:' + look.line + ';';
+  }
+
   function accentFor(profile) {
     var key = FAMILY_ACCENT[profile.family] || 'grid';
     return { key:key, svg:ACCENTS[key] || ACCENTS.grid };
@@ -156,7 +200,7 @@
       ['03', profile.city]
     ];
     return '' +
-      '<section class="hv2 hv2--' + variant + '" data-hero-variant="' + variant + '" data-hero-family="' + esc(profile.family) + '" aria-labelledby="profile-preview-heading">' +
+      '<section class="hv2 hv2--' + variant + '" data-hero-variant="' + variant + '" data-hero-family="' + esc(profile.family) + '" data-hero-mode="' + ((LOOKS[variant] || {}).mode || 'light') + '" style="' + lookStyle(variant) + '" aria-labelledby="profile-preview-heading">' +
         '<div class="hv2-grid">' +
           '<div class="hv2-copy">' +
             '<span class="hv2-kicker"><i aria-hidden="true"></i>' + esc(kicker) + '</span>' +
@@ -173,6 +217,8 @@
           '<div class="hv2-visual">' +
             '<figure class="hv2-slot">' +
               '<div class="hv2-slot-media" role="img" aria-label="Image placeholder for ' + esc(profile.category) + ' — replace with your own photo">' +
+                '<img src="' + esc(artPath(profile)) + '" alt="" width="800" height="520" loading="eager" decoding="async" fetchpriority="high">' +
+                '<span class="hv2-ph-scrim" aria-hidden="true"></span>' +
                 '<span class="hv2-ph-motif" aria-hidden="true">' + accent.svg + '</span>' +
                 '<span class="hv2-slot-corner hv2-slot-corner--tl" aria-hidden="true"></span>' +
                 '<span class="hv2-slot-corner hv2-slot-corner--tr" aria-hidden="true"></span>' +
