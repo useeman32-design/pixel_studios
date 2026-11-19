@@ -236,21 +236,26 @@ async function main() {
     await page.waitForFunction(() => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.querySelector('#previewMotionToggle').disabled);
     assert.strictEqual(await motion.getAttribute('aria-pressed'), 'true', 'motion starts on without a reduced-motion preference');
     await page.waitForFunction(() => document.querySelector('#profilePageLive').classList.contains('sample-playing'));
-    const entranceMotion=await page.evaluate(() => ({
-      copy:getComputedStyle(document.querySelector('#profilePageLive .sample-hero-copy')).animationName,
-      image:getComputedStyle(document.querySelector('#profilePageLive .sample-profile-hero-art img')).animationName
-    }));
-    assert.strictEqual(entranceMotion.copy,'sample-rise-in','hero copy gets a finite entry animation when motion is allowed');
-    assert.strictEqual(entranceMotion.image,'sample-hero-image-in','hero art gets a finite, transform/opacity reveal');
+    // Hero v2 (batch 1): motion belongs to the small niche accent, never the whole hero.
+    const accentMotion=await page.evaluate(() => {
+      const hero=document.querySelector('#profilePageLive .hv2');
+      const parts=[...hero.querySelectorAll('.hv2-accent-svg, .hv2-accent-svg *')];
+      const anims=parts.flatMap(part=>part.getAnimations ? part.getAnimations().map(a=>a.animationName) : []).filter(Boolean);
+      return {variant:hero.dataset.heroVariant,hasAccent:parts.length>0,anims:[...new Set(anims)],heroAnim:getComputedStyle(hero).animationName,accentBox:hero.querySelector('.hv2-accent').getBoundingClientRect().width,heroBox:hero.getBoundingClientRect().width};
+    });
+    assert(accentMotion.hasAccent,'hero v2 renders a niche accent');
+    assert(accentMotion.anims.length>0,'the niche accent carries the hero motion');
+    assert(accentMotion.anims.every(name=>/^hv2-/.test(name)),'accent motion is a named hv2 animation');
+    assert.strictEqual(accentMotion.heroAnim,'none','the hero itself does not animate on entry');
+    assert(accentMotion.accentBox<=100,'the accent stays small in the hero');
+    assert(accentMotion.accentBox<accentMotion.heroBox*0.25,'the accent never fills the hero');
+    assert.strictEqual(await page.locator('#profilePageLive .hv2 .hv2-slot-label').textContent(),'IMAGE PLACEHOLDER · REPLACE WITH YOUR PHOTO','hero offers an explicit image placeholder');
     await motion.click();
     assert.strictEqual(await motion.getAttribute('aria-pressed'), 'false', 'motion toggle turns sample motion off');
     assert.strictEqual(await page.locator('#profilePageLive .sample-site').getAttribute('data-motion-enabled'), 'false');
     assert.match(await motion.getAttribute('aria-label'), /Motion off/i);
-    const heroImage=page.locator('#profilePageLive .sample-profile-hero-art img').first();
-    await page.locator('#profilePageLive .sample-profile-hero').hover();
-    const noMotionStyle=await heroImage.evaluate(img=>({transform:getComputedStyle(img).transform,duration:parseFloat(getComputedStyle(img).transitionDuration)}));
-    assert.strictEqual(noMotionStyle.transform,'none','manual motion-off also removes hover transform');
-    assert(noMotionStyle.duration<=0.001,'manual motion-off reduces hover transition duration to near zero');
+    const noMotionAnims=await page.evaluate(() => [...document.querySelectorAll('#profilePageLive .hv2-accent-svg, #profilePageLive .hv2-accent-svg *')].flatMap(el=>el.getAnimations()).length);
+    assert.strictEqual(noMotionAnims,0,'manual motion-off stops the niche accent animation');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches && document.querySelector('#previewMotionToggle').disabled);
     assert.strictEqual(await motion.isDisabled(), true, 'system reduced-motion preference disables the override');
