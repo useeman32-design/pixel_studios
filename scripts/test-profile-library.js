@@ -7,7 +7,7 @@ const vm = require('vm');
 const rootDir = path.resolve(__dirname, '..');
 const libraryContext = { window: { console } };
 vm.createContext(libraryContext);
-for (const file of ['nfc-site/assets/js/profile-templates.js','nfc-site/assets/js/profile-expansion.js']) {
+for (const file of ['nfc-site/assets/js/profile-templates.js','nfc-site/assets/js/profile-expansion.js','nfc-site/profiles/profiles-hero-v2.js']) {
   vm.runInContext(fs.readFileSync(path.join(rootDir,file),'utf8'),libraryContext,{filename:file});
 }
 const library = libraryContext.window.PSProfileTemplates;
@@ -71,11 +71,12 @@ const document = {
   execCommand:function(){return true;}
 };
 const window = {
-  location:{href:'https://sample.example/profiles/'}, console,
+  location:{href:'https://sample.example/profiles/?'}, console,
   matchMedia:function(){return {matches:false};},
   setTimeout:function(){return 1;},clearTimeout:function(){},
   requestAnimationFrame:function(fn){fn();},addEventListener:function(){},
-  PSProfileTemplates:library
+  PSProfileTemplates:library,
+  PSHeroV2:libraryContext.window.PSHeroV2
 };
 window.window=window;
 const context={window,document,console,URL,history:{state:null,replaceState:function(){}},navigator:{},setTimeout:window.setTimeout,clearTimeout:window.clearTimeout,Array,String,Math,encodeURIComponent};
@@ -112,20 +113,38 @@ for (const p of profiles) {
       assert(!/https?:\/\//.test(img),p.id+' '+page+' does not depend on remote image hosting');
     }
     if(page==='overview') {
-      assert(html.includes('PAGE DESIGN NOTE')||html.includes('SAMPLE'),p.id+' overview has page-specific detail');
-      assert(html.includes('class="sample-profile-hero ')&&html.includes('aria-labelledby="profile-preview-heading"'),p.id+' overview has a niche-designed, accessible hero');
+      assert(html.includes('SAMPLE'),p.id+' overview has page-specific detail');
+      assert(html.includes('class="hv2 ')&&html.includes('aria-labelledby="profile-preview-heading"'),p.id+' overview has an accessible hero v2');
       assert(html.includes('data-hero-family="'+p.family+'"'),p.id+' overview applies the family-specific hero direction');
-      const style=(html.match(/data-hero-style="([^"]+)"/)||[])[1];
-      assert(style,p.id+' overview names its hero composition style');
+      const variant=(html.match(/data-hero-variant="([^"]+)"/)||[])[1];
+      assert(variant,p.id+' overview names its niche hero variant');
+      assert(html.includes('IMAGE PLACEHOLDER · REPLACE WITH YOUR PHOTO'),p.id+' overview offers an image placeholder');
+      assert(html.includes('4:3 · 1600 × 1200'),p.id+' overview states the photo size');
+      assert(/class="hv2-accent /.test(html),p.id+' overview keeps motion in a small accent');
+      assert(!/class="hv2[^"]*"[^>]*style="[^"]*animation/.test(html),p.id+' overview does not animate the hero itself');
       heroFamilies.add(p.family);
-      heroStyles.add(style);
+      heroStyles.add(variant);
     }
     renders++;
   }
 }
 assert.strictEqual(renders,800,'renders all four pages for all 200 concepts');
 assert.strictEqual(heroFamilies.size,51,'every niche family receives a profile hero');
-assert.strictEqual(heroStyles.size,51,'all 51 families have an explicit visual hero direction');
+assert(heroStyles.size>=25,'niches spread across a broad set of hero variants: '+heroStyles.size);
+
+// Hero v2 batches: 200 concepts in four 50-profile batches, each mixing all ten industries.
+const hero = libraryContext.window.PSHeroV2;
+assert.strictEqual(Object.keys(hero.batches).length,4,'four hero batches');
+const batchIds = [];
+for (const [name,list] of Object.entries(hero.batches)) {
+  assert.strictEqual(list.length,50,name+' has fifty concepts');
+  const groupsInBatch = new Set(list.map(id=>profiles.find(p=>p.id===id).group));
+  assert.strictEqual(groupsInBatch.size,10,name+' mixes all ten industries');
+  batchIds.push(...list);
+}
+assert.strictEqual(batchIds.length,200,'four batches cover all 200 concepts');
+assert.strictEqual(new Set(batchIds).size,200,'no concept appears in two batches');
+assert.strictEqual(JSON.stringify([...batchIds].sort()),JSON.stringify(profiles.map(p=>p.id).sort()),'every concept is in exactly one batch');
 assert.strictEqual(new Set(profiles.map(p=>library.families[p.family].renderer)).size>=15,true,'designs use a broad set of composition renderers');
 
 const htmlFile=fs.readFileSync(path.join(rootDir,'nfc-site/profiles/index.html'),'utf8');

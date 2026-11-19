@@ -260,3 +260,11 @@
 .sample-site[data-layout-redesign="true"] .sample-main,
 .sample-site[data-layout-redesign="true"] .sample-site-footer { background:var(--profile-page-bg); }
 .preview-page:has(.hv2) .sample-site-footer { color:var(--profile-page-muted); }
+
+/* Selected tab must clear contrast on every niche paper, including dark looks. */
+.sample-site[data-layout-redesign="true"] .sample-site-tabs button[aria-selected="true"] {
+  background:color-mix(in srgb,var(--profile-accent) 14%,var(--profile-page-bg));
+  color:var(--profile-accent-dark,var(--profile-accent)); }
+.sample-site[data-layout-redesign="true"]:has(.hv2[data-hero-mode="dark"]) .sample-site-tabs button[aria-selected="true"] {
+  background:color-mix(in srgb,var(--profile-accent) 22%,var(--profile-page-bg));
+  color:color-mix(in srgb,var(--profile-accent) 55%,#ffffff); }

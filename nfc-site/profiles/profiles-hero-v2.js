@@ -257,8 +257,8 @@
       '</section>';
   }
 
-  /* Batch 1 — the first 50 concepts (all five per-industry groups run in turn). */
-  var BATCH_IDS = [
+  /* Batches — each batch mixes all ten industries so every niche ships together. */
+  var BATCH_1 = [
     'cedarstone-realty','northline-property','formline-architects','aro-interiors','bridgepoint-buildworks',
     'kora-legal','meridia-accounting','havenbridge-finance','peoplenorth-talent','steadfast-risk',
     'motif-house','olu-frame-photo','lightwell-film','studio-tide-social','gatherwell-events',
@@ -270,12 +270,27 @@
     'route-roam','swiftline-dispatch','autohaus-service','savanna-trails','cityline-transfers',
     'greenfields-produce','sunpath-energy','reliable-home-services','amara-career-coaching','manifold-engineering'
   ];
+  var BATCH_2 = [
+    'latchkey-property-care','meridian-survey-works','fieldnote-landscapes','junction-commercial-spaces','commons-hall-workspace',
+    'northbound-advisory','learnwell-business-lab','goodwork-people-ops','supplyline-advisory','clearpath-governance',
+    'fieldnote-illustration','clear-sentence-studio','pocket-signal-audio','ayo-sound-house','frame-shift-motion',
+    'pixel-current-web-studio','signal-field-research','cloudline-systems','pattern-foundry-data','loopwise-automation',
+    'nourish-notes-nutrition','stillwater-wellbeing','clearframe-optometry','goodpaws-animal-clinic','stepwell-foot-care',
+    'good-cart-kitchen','batch-and-bowl','first-light-roastery','market-basket-grocers','crumb-cloud-desserts',
+    'kindred-metal-studio','sole-story-footwear','sightline-optics','morrow-scent-house','loop-latch-accessories',
+    'loop-lab-academy','keynote-music-centre','little-steps-early-learning','lantern-pages-reading-room','tradecraft-skills-hub',
+    'wayfarer-car-hire','brightline-detail-garage','roundtrip-tyre-wheel','move-kind-relocations','sameday-street-dispatch',
+    'flowline-plumbing','bright-path-electrical','tideline-home-cleaning','joinery-grain-studio','quiet-shield-pest-care'
+  ];
+  var BATCH_3 = ['openhouse-styling', 'terracotta-build-supply', 'northstar-facilities', 'good-measure-inspections', 'groundwork-urban-studio', 'startwell-enterprise-desk', 'wordbridge-localisation', 'liftline-leadership-coach', 'deskwise-operations', 'field-figure-analytics', 'paper-trail-print-shop', 'open-book-press', 'lumen-room-gallery', 'gathered-day-collective', 'stillroom-product-studio', 'good-pattern-ai-lab', 'appside-care-desk', 'orbit-desk-software', 'laneways-network-co', 'fixwell-device-studio', 'saywell-speech-practice', 'mellow-hour-massage', 'slow-arc-yoga', 'nest-nurture-maternal-care', 'hearwell-audiology', 'hearthside-private-dining', 'saturday-market-lane', 'cedar-leaf-tea-room', 'tasting-table-kitchen', 'palm-house-events', 'second-story-vintage', 'trackside-activewear', 'carrywell-goods', 'little-good-things', 'form-hearth-living', 'next-page-scholarship-fund', 'good-measure-makerspace', 'imran-diallo-languages', 'first-voice-debate-club', 'riverbank-arts-centre', 'blue-current-river-trips', 'coast-city-cycle-routes', 'farther-way-trip-planning', 'city-route-charter', 'ready-roadside-auto', 'fieldmate-farm-supply', 'good-soil-seed-co', 'harvestwise-farm-advisory', 'second-loop-recovery', 'sureline-roofing'];
+  var BATCH_4 = ['tideway-civil-projects', 'measurewell-cost-studio', 'city-nest-apartments', 'aperture-property-stories', 'keypath-home-finance', 'offscript-communications', 'truenorth-document-services', 'grounded-impact-advisory', 'steadydesk-business-support', 'crosscurrent-trade-advisory', 'lookbook-styling-studio', 'little-lantern-animation', 'studio-voiceworks', 'wallflower-mural-co', 'open-studio-sessions', 'common-sensor-labs', 'build-ship-academy', 'readyframe-no-code', 'privacy-by-pattern', 'lantern-arcade-studio', 'pathlight-diagnostics', 'good-measure-dietetics', 'quiet-current-spa', 'pace-restore-recovery', 'everyday-motion-ot', 'little-apron-kitchen-school', 'pressed-day-juice-bar', 'harborlight-city-hotel', 'quick-plate-dispatch', 'field-table-kitchen', 'fitting-room-bridal', 'soft-set-nail-studio', 'cedar-room-spa', 'dewdrop-botanical-co', 'crownline-braids', 'northside-youth-sports', 'cornerstone-community-library', 'new-roots-family-network', 'forward-together-mentors', 'open-door-adult-learning', 'waypoint-guest-services', 'roamlight-travel-photo', 'north-loop-motors', 'chargeway-stations', 'maproom-city-walks', 'leaf-ledger-garden-care', 'lockstep-home-security', 'readycurrent-power-systems', 'clearwell-water-solutions', 'anchorpoint-research-practice'];
+  var BATCHES = { 'batch-1':BATCH_1, 'batch-2':BATCH_2, 'batch-3':BATCH_3, 'batch-4':BATCH_4 };
   var BATCH = Object.create(null);
-  BATCH_IDS.forEach(function (id) { BATCH[id] = true; });
+  [BATCH_1,BATCH_2,BATCH_3,BATCH_4].forEach(function (list) { list.forEach(function (id) { BATCH[id] = true; }); });
 
   root.PSHeroV2 = {
-    batch:'batch-1',
-    ids:BATCH_IDS,
+    batches:BATCHES,
+    ids:BATCH_1.concat(BATCH_2,BATCH_3,BATCH_4),
     has:function (profile) { return !!(profile && BATCH[profile.id]); },
     markup:heroMarkup,
     accentFor:accentFor,

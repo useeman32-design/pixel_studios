@@ -18,7 +18,7 @@
  *   NODE_PATH=/path/to/node_modules PLAYWRIGHT_BROWSERS_PATH=/path/to/browsers \
  *     node scripts/audit-hero-v2.js
  *
- * Env: PROFILE_TEST_URL (default http://127.0.0.1:8001), HERO_BATCH (default batch-1),
+ * Env: PROFILE_TEST_URL (default http://127.0.0.1:8001), HERO_BATCH (batch-1, batch-2, …; default all),
  *      HERO_AUDIT_SHOTS=0 to skip screenshots, AXE_SCRIPT to override axe-core.
  */
 
@@ -51,8 +51,12 @@ async function main() {
     await page.locator('.library-card').first().waitFor();
     await page.addScriptTag({ path: axePath });
 
-    const ids = await page.evaluate(() => window.PSHeroV2 ? window.PSHeroV2.ids : []);
-    assert(ids.length === 50, `expected a 50-profile batch, got ${ids.length}`);
+    const batch = process.env.HERO_BATCH || '';
+    const ids = await page.evaluate(selected => {
+      if (!window.PSHeroV2) return [];
+      return selected ? (window.PSHeroV2.batches[selected] || []) : window.PSHeroV2.ids;
+    }, batch);
+    assert(ids.length > 0 && ids.length % 50 === 0, `expected whole 50-profile batches, got ${ids.length}`);
     results.profiles = ids.length;
     results.contrast[theme] = { violations: 0, incomplete: 0 };
 
@@ -149,7 +153,7 @@ async function main() {
     console.error(results.failures.join('\n'));
     process.exitCode = 1;
   } else {
-    console.log('PASS — batch 1 heroes hold their layout, placeholder, accent size and contrast in both themes.');
+    console.log('PASS — every enabled batch holds its layout, placeholder, accent size and contrast in both themes.');
   }
 }
 
