@@ -235,10 +235,22 @@ async function main() {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.waitForFunction(() => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.querySelector('#previewMotionToggle').disabled);
     assert.strictEqual(await motion.getAttribute('aria-pressed'), 'true', 'motion starts on without a reduced-motion preference');
+    await page.waitForFunction(() => document.querySelector('#profilePageLive').classList.contains('sample-playing'));
+    const entranceMotion=await page.evaluate(() => ({
+      copy:getComputedStyle(document.querySelector('#profilePageLive .sample-hero-copy')).animationName,
+      image:getComputedStyle(document.querySelector('#profilePageLive .sample-profile-hero-art img')).animationName
+    }));
+    assert.strictEqual(entranceMotion.copy,'sample-rise-in','hero copy gets a finite entry animation when motion is allowed');
+    assert.strictEqual(entranceMotion.image,'sample-hero-image-in','hero art gets a finite, transform/opacity reveal');
     await motion.click();
     assert.strictEqual(await motion.getAttribute('aria-pressed'), 'false', 'motion toggle turns sample motion off');
     assert.strictEqual(await page.locator('#profilePageLive .sample-site').getAttribute('data-motion-enabled'), 'false');
     assert.match(await motion.getAttribute('aria-label'), /Motion off/i);
+    const heroImage=page.locator('#profilePageLive .sample-profile-hero-art img').first();
+    await page.locator('#profilePageLive .sample-profile-hero').hover();
+    const noMotionStyle=await heroImage.evaluate(img=>({transform:getComputedStyle(img).transform,duration:parseFloat(getComputedStyle(img).transitionDuration)}));
+    assert.strictEqual(noMotionStyle.transform,'none','manual motion-off also removes hover transform');
+    assert(noMotionStyle.duration<=0.001,'manual motion-off reduces hover transition duration to near zero');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches && document.querySelector('#previewMotionToggle').disabled);
     assert.strictEqual(await motion.isDisabled(), true, 'system reduced-motion preference disables the override');

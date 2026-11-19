@@ -91,6 +91,8 @@ const filters=createNode('#profileFilters');
 assert.strictEqual((filters.innerHTML.match(/class="profile-filter"/g)||[]).length,11,'renders All plus ten industry filters');
 
 let renders=0;
+const heroFamilies=new Set();
+const heroStyles=new Set();
 for (const p of profiles) {
   for (const page of ['overview','services','sections','team']) {
     const html=api.renderSample(p.id,page);
@@ -109,11 +111,21 @@ for (const p of profiles) {
       assert(/\bsrc="\.\.\/assets\/profile-art\//.test(img),p.id+' '+page+' image is local');
       assert(!/https?:\/\//.test(img),p.id+' '+page+' does not depend on remote image hosting');
     }
-    if(page==='overview') assert(html.includes('PAGE DESIGN NOTE')||html.includes('SAMPLE'),p.id+' overview has page-specific detail');
+    if(page==='overview') {
+      assert(html.includes('PAGE DESIGN NOTE')||html.includes('SAMPLE'),p.id+' overview has page-specific detail');
+      assert(html.includes('class="sample-profile-hero ')&&html.includes('aria-labelledby="profile-preview-heading"'),p.id+' overview has a niche-designed, accessible hero');
+      assert(html.includes('data-hero-family="'+p.family+'"'),p.id+' overview applies the family-specific hero direction');
+      const style=(html.match(/data-hero-style="([^"]+)"/)||[])[1];
+      assert(style,p.id+' overview names its hero composition style');
+      heroFamilies.add(p.family);
+      heroStyles.add(style);
+    }
     renders++;
   }
 }
 assert.strictEqual(renders,800,'renders all four pages for all 200 concepts');
+assert.strictEqual(heroFamilies.size,51,'every niche family receives a profile hero');
+assert.strictEqual(heroStyles.size,51,'all 51 families have an explicit visual hero direction');
 assert.strictEqual(new Set(profiles.map(p=>library.families[p.family].renderer)).size>=15,true,'designs use a broad set of composition renderers');
 
 const htmlFile=fs.readFileSync(path.join(rootDir,'nfc-site/profiles/index.html'),'utf8');
