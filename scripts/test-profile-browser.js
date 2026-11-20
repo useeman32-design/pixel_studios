@@ -241,7 +241,7 @@ async function main() {
       const hero=document.querySelector('#profilePageLive .hv2');
       const parts=[...hero.querySelectorAll('.hv2-accent-svg, .hv2-accent-svg *')];
       const anims=parts.flatMap(part=>part.getAnimations ? part.getAnimations().map(a=>a.animationName) : []).filter(Boolean);
-      return {variant:hero.dataset.heroVariant,hasAccent:parts.length>0,anims:[...new Set(anims)],heroAnim:getComputedStyle(hero).animationName,accentBox:hero.querySelector('.hv2-accent').getBoundingClientRect().width,heroBox:hero.getBoundingClientRect().width};
+      return {variant:document.querySelector('#profilePageLive .hv2-page').dataset.heroVariant,hasAccent:parts.length>0,anims:[...new Set(anims)],heroAnim:getComputedStyle(hero).animationName,accentBox:hero.querySelector('.hv2-accent').getBoundingClientRect().width,heroBox:hero.getBoundingClientRect().width};
     });
     assert(accentMotion.hasAccent,'hero v2 renders a niche accent');
     assert(accentMotion.anims.length>0,'the niche accent carries the hero motion');

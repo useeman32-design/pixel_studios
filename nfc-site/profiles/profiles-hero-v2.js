@@ -110,7 +110,7 @@
     cafe:        { accent:'#8A5A34', deep:'#5C3820', paper:'#FAF5EC', card:'#FFFFFF', ink:'#241B14', muted:'#6A594A', line:'#EADFD0' },
     restaurant:  { accent:'#A33A24', deep:'#6E2415', paper:'#FCF6F1', card:'#FFFFFF', ink:'#251714', muted:'#6E5A54', line:'#EEDCD4' },
     catering:    { accent:'#6E7A34', deep:'#48511C', paper:'#FAFAF2', card:'#FFFFFF', ink:'#1F2413', muted:'#5F654C', line:'#E4E6D2' },
-    barber:      { accent:'#C7402F', deep:'#8E2A1E', paper:'#12161A', card:'#1B2126', ink:'#F1EEEA', muted:'#A9B2B8', line:'#2B333A', mode:'dark' },
+    barber:      { accent:'#C7402F', deep:'#F0A79B', paper:'#12161A', card:'#1B2126', ink:'#F1EEEA', muted:'#A9B2B8', line:'#2B333A', mode:'dark' },
     salon:       { accent:'#A4517B', deep:'#74324F', paper:'#FDF6F9', card:'#FFFFFF', ink:'#28161F', muted:'#6E5661', line:'#F0DCE6' },
     legal:       { accent:'#1F4D3F', deep:'#123228', paper:'#F7FAF8', card:'#FFFFFF', ink:'#141E1A', muted:'#55655F', line:'#DEE7E2' },
     finance:     { accent:'#22436B', deep:'#132A47', paper:'#F6F9FC', card:'#FFFFFF', ink:'#131C27', muted:'#55646F', line:'#DCE4EC' },
@@ -131,9 +131,9 @@
     care:        { accent:'#0F7C74', deep:'#07605A', paper:'#F4FAF9', card:'#FFFFFF', ink:'#12211F', muted:'#516661', line:'#DAE8E5' },
     software:    { accent:'#3D5BC7', deep:'#243A8F', paper:'#F6F8FE', card:'#FFFFFF', ink:'#14192B', muted:'#566078', line:'#DFE3F2' },
     events:      { accent:'#9E3F72', deep:'#712650', paper:'#FCF6FA', card:'#FFFFFF', ink:'#241521', muted:'#6C5462', line:'#EFDCE7' },
-    security:    { accent:'#3C8C9C', deep:'#1F6675', paper:'#0F1418', card:'#181F24', ink:'#EDF2F3', muted:'#A2AFB5', line:'#28323A', mode:'dark' },
+    security:    { accent:'#3C8C9C', deep:'#8FD3DF', paper:'#0F1418', card:'#181F24', ink:'#EDF2F3', muted:'#A2AFB5', line:'#28323A', mode:'dark' },
     media:       { accent:'#7A3E86', deep:'#55255F', paper:'#FBF7FC', card:'#FFFFFF', ink:'#221626', muted:'#675A6C', line:'#EADFEE' },
-    film:        { accent:'#C8942F', deep:'#8E6710', paper:'#141416', card:'#1D1D20', ink:'#F2EFE8', muted:'#ADA79C', line:'#2B2B30', mode:'dark' },
+    film:        { accent:'#C8942F', deep:'#EFCF8A', paper:'#141416', card:'#1D1D20', ink:'#F2EFE8', muted:'#ADA79C', line:'#2B2B30', mode:'dark' },
     office:      { accent:'#37474F', deep:'#22303A', paper:'#F7F9FA', card:'#FFFFFF', ink:'#151C21', muted:'#566268', line:'#DDE5E8' }
   };
 
@@ -199,8 +199,10 @@
       ['02', services[1] || profile.city],
       ['03', profile.city]
     ];
+    var mode = (LOOKS[variant] || {}).mode || 'light';
     return '' +
-      '<section class="hv2 hv2--' + variant + '" data-hero-variant="' + variant + '" data-hero-family="' + esc(profile.family) + '" data-hero-mode="' + ((LOOKS[variant] || {}).mode || 'light') + '" style="' + lookStyle(variant) + '" aria-labelledby="profile-preview-heading">' +
+      '<div class="hv2-page" data-hero-variant="' + variant + '" data-hero-mode="' + mode + '" style="' + lookStyle(variant) + '">' +
+      '<section class="hv2 hv2--' + variant + '" data-hero-family="' + esc(profile.family) + '" aria-labelledby="profile-preview-heading">' +
         '<div class="hv2-grid">' +
           '<div class="hv2-copy">' +
             '<span class="hv2-kicker"><i aria-hidden="true"></i>' + esc(kicker) + '</span>' +
@@ -254,7 +256,8 @@
             '<figure class="hv2-thumb"><span>IMAGE PLACEHOLDER</span></figure>' +
           '</div>' +
         '</div>' +
-      '</section>';
+      '</section>' +
+      '</div>';
   }
 
   /* Batches — each batch mixes all ten industries so every niche ships together. */

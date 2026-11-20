@@ -68,19 +68,22 @@ async function main() {
       await page.locator('#profilePreview[open]').waitFor();
       await page.waitForFunction(expected => {
         const hero = document.querySelector('#profilePageLive .hv2');
-        return hero && hero.dataset.heroVariant && document.querySelector('#profilePageLive img')?.complete !== false;
+        const page = document.querySelector('#profilePageLive .hv2-page');
+        return hero && page && page.dataset.heroVariant && document.querySelector('#profilePageLive img')?.complete !== false;
       }, id, { timeout: 8000 }).catch(async () => {
         await page.evaluate(profileId => window.PSProfileLibrary.openPreview(profileId), id);
       });
 
       const hero = await page.evaluate(() => {
         const node = document.querySelector('#profilePageLive .hv2');
-        if (!node) return { missing: true };
+        const page = document.querySelector('#profilePageLive .hv2-page');
+        if (!node || !page) return { missing: true };
         const accent = node.querySelector('.hv2-accent');
         const placeholder = node.querySelector('.hv2-slot-label');
         const heading = node.querySelector('h1');
         return {
-          variant: node.dataset.heroVariant,
+          variant: page.dataset.heroVariant,
+          mode: page.dataset.heroMode,
           accentWidth: accent ? Math.round(accent.getBoundingClientRect().width) : 0,
           heroWidth: Math.round(node.getBoundingClientRect().width),
           placeholder: placeholder ? placeholder.textContent : null,
@@ -132,7 +135,7 @@ async function main() {
 
       if (shotDir) {
         const target = path.join(shotDir, `${theme}-${id}.png`);
-        await page.locator('#profilePageLive .hv2').screenshot({ path: target });
+        await page.locator('#profilePageLive .hv2-page').screenshot({ path: target });
         results.screenshots++;
       }
 

@@ -184,36 +184,35 @@
 .sample-site[data-motion-enabled="false"] .hv2 *::after { animation:none !important; transition:none !important; }
 
 /* ---- page-level niche palettes (generated from LOOKS) ---- */
-.preview-page:has(.hv2[data-hero-variant="bakery"]) { --profile-page-bg:#FDF7EE; --profile-page-ink:#241A12; --profile-page-muted:#6B5949; --profile-accent:#B4632C; --profile-accent-dark:#7C3D14; }
-.preview-page:has(.hv2[data-hero-variant="cafe"]) { --profile-page-bg:#FAF5EC; --profile-page-ink:#241B14; --profile-page-muted:#6A594A; --profile-accent:#8A5A34; --profile-accent-dark:#5C3820; }
-.preview-page:has(.hv2[data-hero-variant="restaurant"]) { --profile-page-bg:#FCF6F1; --profile-page-ink:#251714; --profile-page-muted:#6E5A54; --profile-accent:#A33A24; --profile-accent-dark:#6E2415; }
-.preview-page:has(.hv2[data-hero-variant="catering"]) { --profile-page-bg:#FAFAF2; --profile-page-ink:#1F2413; --profile-page-muted:#5F654C; --profile-accent:#6E7A34; --profile-accent-dark:#48511C; }
-.preview-page:has(.hv2[data-hero-variant="barber"]) { --profile-page-bg:#12161A; --profile-page-ink:#F1EEEA; --profile-page-muted:#A9B2B8; --profile-accent:#C7402F; --profile-accent-dark:#8E2A1E; }
-.preview-page:has(.hv2[data-hero-variant="salon"]) { --profile-page-bg:#FDF6F9; --profile-page-ink:#28161F; --profile-page-muted:#6E5661; --profile-accent:#A4517B; --profile-accent-dark:#74324F; }
-.preview-page:has(.hv2[data-hero-variant="legal"]) { --profile-page-bg:#F7FAF8; --profile-page-ink:#141E1A; --profile-page-muted:#55655F; --profile-accent:#1F4D3F; --profile-accent-dark:#123228; }
-.preview-page:has(.hv2[data-hero-variant="finance"]) { --profile-page-bg:#F6F9FC; --profile-page-ink:#131C27; --profile-page-muted:#55646F; --profile-accent:#22436B; --profile-accent-dark:#132A47; }
-.preview-page:has(.hv2[data-hero-variant="people"]) { --profile-page-bg:#F7F8FD; --profile-page-ink:#171C2C; --profile-page-muted:#5B6272; --profile-accent:#3B4E9B; --profile-accent-dark:#24316B; }
-.preview-page:has(.hv2[data-hero-variant="coaching"]) { --profile-page-bg:#FCF8F2; --profile-page-ink:#231C14; --profile-page-muted:#6A5D4E; --profile-accent:#A5601F; --profile-accent-dark:#74400F; }
-.preview-page:has(.hv2[data-hero-variant="education"]) { --profile-page-bg:#F5F9FC; --profile-page-ink:#13222E; --profile-page-muted:#546575; --profile-accent:#1D5C8C; --profile-accent-dark:#0F3C60; }
-.preview-page:has(.hv2[data-hero-variant="community"]) { --profile-page-bg:#FDF8F3; --profile-page-ink:#231913; --profile-page-muted:#6B594C; --profile-accent:#B85C2E; --profile-accent-dark:#833B17; }
-.preview-page:has(.hv2[data-hero-variant="library"]) { --profile-page-bg:#FBF7F5; --profile-page-ink:#241417; --profile-page-muted:#6B565A; --profile-accent:#7A2E3A; --profile-accent-dark:#501A24; }
-.preview-page:has(.hv2[data-hero-variant="creative"]) { --profile-page-bg:#F9F7FD; --profile-page-ink:#1E172B; --profile-page-muted:#655C74; --profile-accent:#6A4B9A; --profile-accent-dark:#4A3073; }
-.preview-page:has(.hv2[data-hero-variant="photo"]) { --profile-page-bg:#FBF9F4; --profile-page-ink:#211D15; --profile-page-muted:#67604F; --profile-accent:#A9791F; --profile-accent-dark:#77520C; }
-.preview-page:has(.hv2[data-hero-variant="property"]) { --profile-page-bg:#F7FAF8; --profile-page-ink:#151D1A; --profile-page-muted:#56635E; --profile-accent:#2E5B4C; --profile-accent-dark:#1B3C31; }
-.preview-page:has(.hv2[data-hero-variant="build"]) { --profile-page-bg:#F6F9FA; --profile-page-ink:#141F26; --profile-page-muted:#556570; --profile-accent:#3A5A70; --profile-accent-dark:#24404F; }
-.preview-page:has(.hv2[data-hero-variant="retail"]) { --profile-page-bg:#FCF8F4; --profile-page-ink:#231A14; --profile-page-muted:#6A5A4F; --profile-accent:#B4562F; --profile-accent-dark:#7F3617; }
-.preview-page:has(.hv2[data-hero-variant="produce"]) { --profile-page-bg:#F8FBF5; --profile-page-ink:#18220F; --profile-page-muted:#5B6752; --profile-accent:#4A7A3A; --profile-accent-dark:#2F5423; }
-.preview-page:has(.hv2[data-hero-variant="auto"]) { --profile-page-bg:#F6FAFB; --profile-page-ink:#13242A; --profile-page-muted:#556A70; --profile-accent:#1F6A78; --profile-accent-dark:#114B56; }
-.preview-page:has(.hv2[data-hero-variant="travel"]) { --profile-page-bg:#F6FAFB; --profile-page-ink:#13242A; --profile-page-muted:#556A70; --profile-accent:#1F6A78; --profile-accent-dark:#114B56; }
-.preview-page:has(.hv2[data-hero-variant="home"]) { --profile-page-bg:#FCF8F3; --profile-page-ink:#231B13; --profile-page-muted:#6B5C4D; --profile-accent:#A85B1E; --profile-accent-dark:#773B0D; }
-.preview-page:has(.hv2[data-hero-variant="care"]) { --profile-page-bg:#F4FAF9; --profile-page-ink:#12211F; --profile-page-muted:#516661; --profile-accent:#0F7C74; --profile-accent-dark:#07605A; }
-.preview-page:has(.hv2[data-hero-variant="software"]) { --profile-page-bg:#F6F8FE; --profile-page-ink:#14192B; --profile-page-muted:#566078; --profile-accent:#3D5BC7; --profile-accent-dark:#243A8F; }
-.preview-page:has(.hv2[data-hero-variant="events"]) { --profile-page-bg:#FCF6FA; --profile-page-ink:#241521; --profile-page-muted:#6C5462; --profile-accent:#9E3F72; --profile-accent-dark:#712650; }
-.preview-page:has(.hv2[data-hero-variant="security"]) { --profile-page-bg:#0F1418; --profile-page-ink:#EDF2F3; --profile-page-muted:#A2AFB5; --profile-accent:#3C8C9C; --profile-accent-dark:#1F6675; }
-.preview-page:has(.hv2[data-hero-variant="media"]) { --profile-page-bg:#FBF7FC; --profile-page-ink:#221626; --profile-page-muted:#675A6C; --profile-accent:#7A3E86; --profile-accent-dark:#55255F; }
-.preview-page:has(.hv2[data-hero-variant="film"]) { --profile-page-bg:#141416; --profile-page-ink:#F2EFE8; --profile-page-muted:#ADA79C; --profile-accent:#C8942F; --profile-accent-dark:#8E6710; }
-.preview-page:has(.hv2[data-hero-variant="office"]) { --profile-page-bg:#F7F9FA; --profile-page-ink:#151C21; --profile-page-muted:#566268; --profile-accent:#37474F; --profile-accent-dark:#22303A; }
-
+.preview-page:has(.hv2-page[data-hero-variant="bakery"]) { --profile-accent:#B4632C; --profile-accent-dark:#7C3D14; --profile-page-bg:#FDF7EE; --profile-page-ink:#241A12; --profile-page-muted:#6B5949; --hv2-ink:#241A12; --hv2-muted:#6B5949; --hv2-paper:#FDF7EE; --hv2-card:#FFFFFF; --hv2-line:#EFE0CE; --sample-accent-contrast:#7C3D14; }
+.preview-page:has(.hv2-page[data-hero-variant="cafe"]) { --profile-accent:#8A5A34; --profile-accent-dark:#5C3820; --profile-page-bg:#FAF5EC; --profile-page-ink:#241B14; --profile-page-muted:#6A594A; --hv2-ink:#241B14; --hv2-muted:#6A594A; --hv2-paper:#FAF5EC; --hv2-card:#FFFFFF; --hv2-line:#EADFD0; --sample-accent-contrast:#5C3820; }
+.preview-page:has(.hv2-page[data-hero-variant="restaurant"]) { --profile-accent:#A33A24; --profile-accent-dark:#6E2415; --profile-page-bg:#FCF6F1; --profile-page-ink:#251714; --profile-page-muted:#6E5A54; --hv2-ink:#251714; --hv2-muted:#6E5A54; --hv2-paper:#FCF6F1; --hv2-card:#FFFFFF; --hv2-line:#EEDCD4; --sample-accent-contrast:#6E2415; }
+.preview-page:has(.hv2-page[data-hero-variant="catering"]) { --profile-accent:#6E7A34; --profile-accent-dark:#48511C; --profile-page-bg:#FAFAF2; --profile-page-ink:#1F2413; --profile-page-muted:#5F654C; --hv2-ink:#1F2413; --hv2-muted:#5F654C; --hv2-paper:#FAFAF2; --hv2-card:#FFFFFF; --hv2-line:#E4E6D2; --sample-accent-contrast:#48511C; }
+.preview-page:has(.hv2-page[data-hero-variant="barber"]) { --profile-accent:#C7402F; --profile-accent-dark:#F0A79B; --profile-page-bg:#12161A; --profile-page-ink:#F1EEEA; --profile-page-muted:#A9B2B8; --hv2-ink:#F1EEEA; --hv2-muted:#A9B2B8; --hv2-paper:#12161A; --hv2-card:#1B2126; --hv2-line:#2B333A; --sample-accent-contrast:#F0A79B; }
+.preview-page:has(.hv2-page[data-hero-variant="salon"]) { --profile-accent:#A4517B; --profile-accent-dark:#74324F; --profile-page-bg:#FDF6F9; --profile-page-ink:#28161F; --profile-page-muted:#6E5661; --hv2-ink:#28161F; --hv2-muted:#6E5661; --hv2-paper:#FDF6F9; --hv2-card:#FFFFFF; --hv2-line:#F0DCE6; --sample-accent-contrast:#74324F; }
+.preview-page:has(.hv2-page[data-hero-variant="legal"]) { --profile-accent:#1F4D3F; --profile-accent-dark:#123228; --profile-page-bg:#F7FAF8; --profile-page-ink:#141E1A; --profile-page-muted:#55655F; --hv2-ink:#141E1A; --hv2-muted:#55655F; --hv2-paper:#F7FAF8; --hv2-card:#FFFFFF; --hv2-line:#DEE7E2; --sample-accent-contrast:#123228; }
+.preview-page:has(.hv2-page[data-hero-variant="finance"]) { --profile-accent:#22436B; --profile-accent-dark:#132A47; --profile-page-bg:#F6F9FC; --profile-page-ink:#131C27; --profile-page-muted:#55646F; --hv2-ink:#131C27; --hv2-muted:#55646F; --hv2-paper:#F6F9FC; --hv2-card:#FFFFFF; --hv2-line:#DCE4EC; --sample-accent-contrast:#132A47; }
+.preview-page:has(.hv2-page[data-hero-variant="people"]) { --profile-accent:#3B4E9B; --profile-accent-dark:#24316B; --profile-page-bg:#F7F8FD; --profile-page-ink:#171C2C; --profile-page-muted:#5B6272; --hv2-ink:#171C2C; --hv2-muted:#5B6272; --hv2-paper:#F7F8FD; --hv2-card:#FFFFFF; --hv2-line:#E0E3F0; --sample-accent-contrast:#24316B; }
+.preview-page:has(.hv2-page[data-hero-variant="coaching"]) { --profile-accent:#A5601F; --profile-accent-dark:#74400F; --profile-page-bg:#FCF8F2; --profile-page-ink:#231C14; --profile-page-muted:#6A5D4E; --hv2-ink:#231C14; --hv2-muted:#6A5D4E; --hv2-paper:#FCF8F2; --hv2-card:#FFFFFF; --hv2-line:#EEE2D2; --sample-accent-contrast:#74400F; }
+.preview-page:has(.hv2-page[data-hero-variant="education"]) { --profile-accent:#1D5C8C; --profile-accent-dark:#0F3C60; --profile-page-bg:#F5F9FC; --profile-page-ink:#13222E; --profile-page-muted:#546575; --hv2-ink:#13222E; --hv2-muted:#546575; --hv2-paper:#F5F9FC; --hv2-card:#FFFFFF; --hv2-line:#DBE6EF; --sample-accent-contrast:#0F3C60; }
+.preview-page:has(.hv2-page[data-hero-variant="community"]) { --profile-accent:#B85C2E; --profile-accent-dark:#833B17; --profile-page-bg:#FDF8F3; --profile-page-ink:#231913; --profile-page-muted:#6B594C; --hv2-ink:#231913; --hv2-muted:#6B594C; --hv2-paper:#FDF8F3; --hv2-card:#FFFFFF; --hv2-line:#F0E0D4; --sample-accent-contrast:#833B17; }
+.preview-page:has(.hv2-page[data-hero-variant="library"]) { --profile-accent:#7A2E3A; --profile-accent-dark:#501A24; --profile-page-bg:#FBF7F5; --profile-page-ink:#241417; --profile-page-muted:#6B565A; --hv2-ink:#241417; --hv2-muted:#6B565A; --hv2-paper:#FBF7F5; --hv2-card:#FFFFFF; --hv2-line:#EDDCDB; --sample-accent-contrast:#501A24; }
+.preview-page:has(.hv2-page[data-hero-variant="creative"]) { --profile-accent:#6A4B9A; --profile-accent-dark:#4A3073; --profile-page-bg:#F9F7FD; --profile-page-ink:#1E172B; --profile-page-muted:#655C74; --hv2-ink:#1E172B; --hv2-muted:#655C74; --hv2-paper:#F9F7FD; --hv2-card:#FFFFFF; --hv2-line:#E6DFF1; --sample-accent-contrast:#4A3073; }
+.preview-page:has(.hv2-page[data-hero-variant="photo"]) { --profile-accent:#A9791F; --profile-accent-dark:#77520C; --profile-page-bg:#FBF9F4; --profile-page-ink:#211D15; --profile-page-muted:#67604F; --hv2-ink:#211D15; --hv2-muted:#67604F; --hv2-paper:#FBF9F4; --hv2-card:#FFFFFF; --hv2-line:#E9E3D3; --sample-accent-contrast:#77520C; }
+.preview-page:has(.hv2-page[data-hero-variant="property"]) { --profile-accent:#2E5B4C; --profile-accent-dark:#1B3C31; --profile-page-bg:#F7FAF8; --profile-page-ink:#151D1A; --profile-page-muted:#56635E; --hv2-ink:#151D1A; --hv2-muted:#56635E; --hv2-paper:#F7FAF8; --hv2-card:#FFFFFF; --hv2-line:#DFE7E2; --sample-accent-contrast:#1B3C31; }
+.preview-page:has(.hv2-page[data-hero-variant="build"]) { --profile-accent:#3A5A70; --profile-accent-dark:#24404F; --profile-page-bg:#F6F9FA; --profile-page-ink:#141F26; --profile-page-muted:#556570; --hv2-ink:#141F26; --hv2-muted:#556570; --hv2-paper:#F6F9FA; --hv2-card:#FFFFFF; --hv2-line:#DCE6EB; --sample-accent-contrast:#24404F; }
+.preview-page:has(.hv2-page[data-hero-variant="retail"]) { --profile-accent:#B4562F; --profile-accent-dark:#7F3617; --profile-page-bg:#FCF8F4; --profile-page-ink:#231A14; --profile-page-muted:#6A5A4F; --hv2-ink:#231A14; --hv2-muted:#6A5A4F; --hv2-paper:#FCF8F4; --hv2-card:#FFFFFF; --hv2-line:#EEE0D5; --sample-accent-contrast:#7F3617; }
+.preview-page:has(.hv2-page[data-hero-variant="produce"]) { --profile-accent:#4A7A3A; --profile-accent-dark:#2F5423; --profile-page-bg:#F8FBF5; --profile-page-ink:#18220F; --profile-page-muted:#5B6752; --hv2-ink:#18220F; --hv2-muted:#5B6752; --hv2-paper:#F8FBF5; --hv2-card:#FFFFFF; --hv2-line:#E1E9D9; --sample-accent-contrast:#2F5423; }
+.preview-page:has(.hv2-page[data-hero-variant="auto"]) { --profile-accent:#1F6A78; --profile-accent-dark:#114B56; --profile-page-bg:#F6FAFB; --profile-page-ink:#13242A; --profile-page-muted:#556A70; --hv2-ink:#13242A; --hv2-muted:#556A70; --hv2-paper:#F6FAFB; --hv2-card:#FFFFFF; --hv2-line:#DBE7EA; --sample-accent-contrast:#114B56; }
+.preview-page:has(.hv2-page[data-hero-variant="travel"]) { --profile-accent:#1F6A78; --profile-accent-dark:#114B56; --profile-page-bg:#F6FAFB; --profile-page-ink:#13242A; --profile-page-muted:#556A70; --hv2-ink:#13242A; --hv2-muted:#556A70; --hv2-paper:#F6FAFB; --hv2-card:#FFFFFF; --hv2-line:#DBE7EA; --sample-accent-contrast:#114B56; }
+.preview-page:has(.hv2-page[data-hero-variant="home"]) { --profile-accent:#A85B1E; --profile-accent-dark:#773B0D; --profile-page-bg:#FCF8F3; --profile-page-ink:#231B13; --profile-page-muted:#6B5C4D; --hv2-ink:#231B13; --hv2-muted:#6B5C4D; --hv2-paper:#FCF8F3; --hv2-card:#FFFFFF; --hv2-line:#EFE1D2; --sample-accent-contrast:#773B0D; }
+.preview-page:has(.hv2-page[data-hero-variant="care"]) { --profile-accent:#0F7C74; --profile-accent-dark:#07605A; --profile-page-bg:#F4FAF9; --profile-page-ink:#12211F; --profile-page-muted:#516661; --hv2-ink:#12211F; --hv2-muted:#516661; --hv2-paper:#F4FAF9; --hv2-card:#FFFFFF; --hv2-line:#DAE8E5; --sample-accent-contrast:#07605A; }
+.preview-page:has(.hv2-page[data-hero-variant="software"]) { --profile-accent:#3D5BC7; --profile-accent-dark:#243A8F; --profile-page-bg:#F6F8FE; --profile-page-ink:#14192B; --profile-page-muted:#566078; --hv2-ink:#14192B; --hv2-muted:#566078; --hv2-paper:#F6F8FE; --hv2-card:#FFFFFF; --hv2-line:#DFE3F2; --sample-accent-contrast:#243A8F; }
+.preview-page:has(.hv2-page[data-hero-variant="events"]) { --profile-accent:#9E3F72; --profile-accent-dark:#712650; --profile-page-bg:#FCF6FA; --profile-page-ink:#241521; --profile-page-muted:#6C5462; --hv2-ink:#241521; --hv2-muted:#6C5462; --hv2-paper:#FCF6FA; --hv2-card:#FFFFFF; --hv2-line:#EFDCE7; --sample-accent-contrast:#712650; }
+.preview-page:has(.hv2-page[data-hero-variant="security"]) { --profile-accent:#3C8C9C; --profile-accent-dark:#8FD3DF; --profile-page-bg:#0F1418; --profile-page-ink:#EDF2F3; --profile-page-muted:#A2AFB5; --hv2-ink:#EDF2F3; --hv2-muted:#A2AFB5; --hv2-paper:#0F1418; --hv2-card:#181F24; --hv2-line:#28323A; --sample-accent-contrast:#8FD3DF; }
+.preview-page:has(.hv2-page[data-hero-variant="media"]) { --profile-accent:#7A3E86; --profile-accent-dark:#55255F; --profile-page-bg:#FBF7FC; --profile-page-ink:#221626; --profile-page-muted:#675A6C; --hv2-ink:#221626; --hv2-muted:#675A6C; --hv2-paper:#FBF7FC; --hv2-card:#FFFFFF; --hv2-line:#EADFEE; --sample-accent-contrast:#55255F; }
+.preview-page:has(.hv2-page[data-hero-variant="film"]) { --profile-accent:#C8942F; --profile-accent-dark:#EFCF8A; --profile-page-bg:#141416; --profile-page-ink:#F2EFE8; --profile-page-muted:#ADA79C; --hv2-ink:#F2EFE8; --hv2-muted:#ADA79C; --hv2-paper:#141416; --hv2-card:#1D1D20; --hv2-line:#2B2B30; --sample-accent-contrast:#EFCF8A; }
+.preview-page:has(.hv2-page[data-hero-variant="office"]) { --profile-accent:#37474F; --profile-accent-dark:#22303A; --profile-page-bg:#F7F9FA; --profile-page-ink:#151C21; --profile-page-muted:#566268; --hv2-ink:#151C21; --hv2-muted:#566268; --hv2-paper:#F7F9FA; --hv2-card:#FFFFFF; --hv2-line:#DDE5E8; --sample-accent-contrast:#22303A; }
 /* ---- niche treatments: surface details that read instantly ---- */
 .hv2[data-hero-variant="bakery"]-slot-media { border-radius:18px 18px 64px 18px; }
 .hv2[data-hero-variant="bakery"] h1::after { content:""; display:block; width:46px; height:3px; margin-top:16px;
@@ -268,3 +267,38 @@
 .sample-site[data-layout-redesign="true"]:has(.hv2[data-hero-mode="dark"]) .sample-site-tabs button[aria-selected="true"] {
   background:color-mix(in srgb,var(--profile-accent) 22%,var(--profile-page-bg));
   color:color-mix(in srgb,var(--profile-accent) 55%,#ffffff); }
+
+/* The niche look owns the page surface, even when the library theme is dark:
+   a dark barber page stays dark, a light bakery page stays light. */
+.hv2-page { background:var(--hv2-paper); color:var(--hv2-ink); }
+.preview-page:has(.hv2-page) { background:var(--hv2-paper); color:var(--hv2-ink); }
+.preview-page:has(.hv2-page) .sample-site-header,
+.preview-page:has(.hv2-page) .sample-site-tabs,
+.preview-page:has(.hv2-page) .sample-site-footer { background:var(--hv2-paper); color:var(--hv2-ink); border-color:var(--hv2-line); }
+
+/* Header and tab text follow the niche surface, so a dark sample page gets light
+   text instead of inheriting the library's pale-theme muted colour. */
+.preview-page:has(.hv2-page) .sample-site-header,
+.preview-page:has(.hv2-page) .sample-site-tabs { color:var(--hv2-ink); }
+.preview-page:has(.hv2-page) .sample-site-brand strong { color:var(--hv2-ink); }
+.preview-page:has(.hv2-page) .sample-site-brand small,
+.preview-page:has(.hv2-page) .sample-header-meta,
+.preview-page:has(.hv2-page) .sample-site-tabs button { color:var(--hv2-muted); }
+.preview-page:has(.hv2-page) .sample-header-menu { color:var(--hv2-ink); border-color:var(--hv2-line); }
+.preview-page:has(.hv2-page) .sample-site-tabs button[aria-selected="true"] {
+  background:color-mix(in srgb,var(--profile-accent) 14%,var(--hv2-paper)) !important;
+  color:var(--profile-accent-dark,var(--profile-accent)) !important; }
+.preview-page:has(.hv2-page[data-hero-mode="dark"]) .sample-site-tabs button[aria-selected="true"] {
+  background:color-mix(in srgb,var(--profile-accent) 22%,var(--hv2-paper)) !important;
+  color:color-mix(in srgb,var(--profile-accent) 45%,#ffffff) !important; }
+
+/* Dark niche looks: the CTA inverts so the deep accent stays a readable label. */
+.hv2-page[data-hero-mode="dark"] .hv2-cta { background:var(--profile-accent-deep); color:#11161A; }
+.hv2-page[data-hero-mode="dark"] .hv2-accent { background:color-mix(in srgb,var(--profile-accent) 12%,var(--hv2-card)); color:var(--profile-accent-deep); }
+.hv2-page[data-hero-mode="dark"] .hv2-mini-slot span,
+.hv2-page[data-hero-mode="dark"] .hv2-list li > span { color:var(--profile-accent-deep); }
+.hv2-page[data-hero-mode="dark"] .hv2-kicker i { background:var(--profile-accent-deep); }
+
+/* Legacy blueprint/cinematic overrides set the accent-contrast variable. The
+   hero v2 pages own the tab colours, so reset it to the niche deep accent. */
+.preview-page:has(.hv2-page) { --sample-accent-contrast:var(--profile-accent-dark); }
