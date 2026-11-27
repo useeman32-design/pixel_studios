@@ -302,3 +302,60 @@
 /* Legacy blueprint/cinematic overrides set the accent-contrast variable. The
    hero v2 pages own the tab colours, so reset it to the niche deep accent. */
 .preview-page:has(.hv2-page) { --sample-accent-contrast:var(--profile-accent-dark); }
+
+/* ---- secondary pages (services / sections / team) ---- */
+.hv2-sec { padding:34px 30px 30px; container-type:inline-size; }
+.hv2-sec-head { max-width:62ch; }
+.hv2-sec-head h1 { margin:14px 0 0; font-weight:600; font-size:clamp(26px,4.4cqi,40px); line-height:1.06; letter-spacing:-.025em; text-wrap:balance; color:var(--hv2-ink); }
+.hv2-sec-head p { margin:14px 0 0; font-size:13.5px; line-height:1.62; color:var(--hv2-muted); max-width:52ch; }
+.hv2-sec-actions { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:22px; }
+.hv2-sec-brand { font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--hv2-muted); }
+.hv2-sec-split { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:30px; margin-top:30px; }
+.hv2-sec-list { display:grid; gap:0; }
+.hv2-sec-row { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:14px; align-items:start;
+  padding:16px 0; border-top:1px solid var(--hv2-line); }
+.hv2-sec-row:first-child { border-top:2px solid var(--hv2-ink); }
+.hv2-sec-num { font-size:10px; font-weight:600; letter-spacing:.12em; color:var(--profile-accent-dark,var(--profile-accent)); padding-top:2px; }
+.hv2-sec-row strong { display:block; font-size:14px; font-weight:600; color:var(--hv2-ink); }
+.hv2-sec-row small { display:block; margin-top:5px; font-size:11px; line-height:1.5; color:var(--hv2-muted); }
+.hv2-sec-badge { font-size:8px; font-weight:600; letter-spacing:.14em; color:var(--hv2-muted);
+  border:1px solid var(--hv2-line); border-radius:999px; padding:5px 8px; white-space:nowrap; }
+.hv2-sec-media { display:grid; gap:14px; align-content:start; }
+.hv2-sec-slot { margin:0; position:relative; }
+.hv2-sec-slot-frame { display:block; aspect-ratio:4/3; border-radius:14px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--profile-accent) 12%,transparent),transparent 60%),color-mix(in srgb,var(--profile-accent) 5%,var(--hv2-card));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--profile-accent) 20%,var(--hv2-line)); }
+.hv2-sec-slot figcaption { position:absolute; left:12px; bottom:12px; font-size:8px; font-weight:600;
+  letter-spacing:.14em; color:var(--hv2-muted); background:color-mix(in srgb,var(--hv2-card) 90%,transparent);
+  border-radius:5px; padding:5px 8px; }
+.hv2-sec-note { border-left:2px solid var(--profile-accent); padding:2px 0 2px 14px; }
+.hv2-sec-note strong { display:block; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--hv2-ink); }
+.hv2-sec-note p { margin:6px 0 0; font-size:11.5px; line-height:1.55; color:var(--hv2-muted); }
+.hv2-sec-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:30px; }
+.hv2-sec-card { background:var(--hv2-card); border:1px solid var(--hv2-line); border-radius:14px; padding:18px; position:relative; overflow:hidden; }
+.hv2-sec-card h2 { margin:10px 0 0; font-size:15px; font-weight:600; line-height:1.25; color:var(--hv2-ink); }
+.hv2-sec-card p { margin:8px 0 0; font-size:11.5px; line-height:1.55; color:var(--hv2-muted); }
+.hv2-sec-card-num { font-size:9px; letter-spacing:.14em; font-weight:600; color:var(--profile-accent-dark,var(--profile-accent)); }
+.hv2-sec-card-bar { position:absolute; left:18px; right:18px; bottom:0; height:3px; background:var(--profile-accent); opacity:.55; }
+.hv2-sec-gallery { margin:0; }
+.hv2-sec-gallery .hv2-sec-slot-frame { aspect-ratio:4/3.2; }
+.hv2-sec-people { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:30px; }
+.hv2-sec-person { display:flex; align-items:center; gap:14px; background:var(--hv2-card);
+  border:1px solid var(--hv2-line); border-radius:14px; padding:14px; }
+.hv2-sec-avatar { width:54px; height:54px; flex:0 0 auto; border-radius:12px; display:grid; place-items:center; gap:2px;
+  background:color-mix(in srgb,var(--profile-accent) 10%,var(--hv2-card));
+  border:1px dashed color-mix(in srgb,var(--profile-accent) 45%,transparent); }
+.hv2-sec-avatar b { font-size:17px; font-weight:700; color:var(--profile-accent-dark,var(--profile-accent)); letter-spacing:.02em; }
+.hv2-sec-avatar i { font-style:normal; font-size:6px; letter-spacing:.14em; color:var(--hv2-muted); }
+.hv2-sec-person strong { display:block; font-size:13px; font-weight:600; color:var(--hv2-ink); }
+.hv2-sec-person small { display:block; margin-top:3px; font-size:11px; color:var(--hv2-muted); }
+.hv2-sec-caveat { margin:18px 0 0; font-size:10.5px; color:var(--hv2-muted); }
+.hv2-sec-foot { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-top:30px;
+  padding-top:14px; border-top:1px solid var(--hv2-line); font-size:8.5px; letter-spacing:.14em; color:var(--hv2-muted); }
+
+@media (max-width:900px) {
+  .hv2-sec { padding:26px 22px 24px; }
+  .hv2-sec-split { grid-template-columns:1fr; gap:22px; }
+  .hv2-sec-grid { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) { .hv2-sec * { animation:none !important; transition:none !important; } }

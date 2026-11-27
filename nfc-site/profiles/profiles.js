@@ -535,6 +535,7 @@
     return '<div class="sample-secondary-page sample-team-page sample-team-page--' + safeToken(meta.renderer) + '"><div class="sample-team-head"><span class="sample-eyebrow">FICTIONAL PEOPLE / DEMO ONLY</span><h1 id="profile-preview-heading">People behind ' + esc(profile.brand) + '</h1><p>Names and roles are invented for this sample. Add real team details only with consent and after verification.</p></div><div class="sample-team-cards">' + people.map(function(person,i){return '<article><span class="sample-team-number">0'+(i+1)+'</span><span class="sample-team-avatar">'+esc(initials(person[0]))+'</span><div><strong>'+esc(person[0])+'</strong><small>'+esc(person[1])+(i===0?' · owner profile':'')+'</small></div><span class="sample-team-spark">' + icon('spark') + '</span></article>';}).join('') + '</div><div class="sample-team-note">' + icon('people') + '<p>' + (people.length === 1 ? 'This concept uses an owner introduction. Add collaborators only where it is useful and with their approval.' : 'All people, titles and work shown here are fictional. Confirm permission before publishing real staff details.') + '</p></div></div>';
   }
   function previewPageContent(profile, page) {
+    if (page !== 'overview' && window.PSHeroV2 && window.PSHeroV2.has(profile)) return window.PSHeroV2.secondary(profile, page);
     if (page === 'services') return renderServices(profile);
     if (page === 'sections') return renderSections(profile);
     if (page === 'team') return renderTeam(profile);

@@ -291,11 +291,92 @@
   var BATCH = Object.create(null);
   [BATCH_1,BATCH_2,BATCH_3,BATCH_4].forEach(function (list) { list.forEach(function (id) { BATCH[id] = true; }); });
 
+
+  /* ------------------------------------------------------- secondary pages --
+   * Services, sections and team reuse the niche look, the same rhythm and the
+   * same placeholder language as the hero, so a profile reads as one site.
+   */
+  var PAGE_COPY = {
+    bakery:{ services:['BAKERY MENU / SAMPLE','What is on the counter','Bakes, celebration orders and the lead times that matter.'],
+             sections:['THE SHOP / SAMPLE','A counter worth the trip','Photography of the bakes, the room and the people who make them.'],
+             team:['THE BAKERS / SAMPLE','Who is behind the counter','Real names and roles only, with each person’s consent.'] },
+    default:{ services:['WHAT WE DO / SAMPLE','The work, in plain language','Scope, options and the next step, without the sales fog.'],
+              sections:['SECTIONS / SAMPLE','The detail visitors look for','Practical content slots that replace with approved copy and photos.'],
+              team:['PEOPLE / SAMPLE','The people behind the work','Fictional profiles only; add real staff details with permission.'] }
+  };
+
+  function pageCopy(profile, page) {
+    var set = PAGE_COPY[variantKey(profile)] || PAGE_COPY.default;
+    return (set && set[page]) || PAGE_COPY.default[page];
+  }
+
+  function placeholderFigure(className, label) {
+    return '<figure class="hv2-sec-slot ' + (className || '') + '"><span class="hv2-sec-slot-frame" aria-hidden="true"></span>' +
+      '<figcaption>' + esc(label || 'IMAGE PLACEHOLDER') + '</figcaption></figure>';
+  }
+
+  function secondaryMarkup(profile, page) {
+    var variant = variantKey(profile), look = LOOKS[variant] || LOOKS.office;
+    var copy = pageCopy(profile, page);
+    var mode = look.mode || 'light';
+    var cta = page === 'team' ? 'Ask about this profile' : (profile.cta || 'Start a conversation');
+    var head = '<header class="hv2-sec-head">' +
+        '<span class="hv2-kicker"><i aria-hidden="true"></i>' + esc(copy[0]) + '</span>' +
+        '<h1 id="profile-preview-heading">' + esc(copy[1]) + '</h1>' +
+        '<p>' + esc(copy[2]) + '</p>' +
+        '<div class="hv2-sec-actions">' +
+          '<button type="button" class="hv2-cta" data-preview-action>' + esc(cta) + '<span aria-hidden="true">→</span></button>' +
+          '<span class="hv2-sec-brand">' + esc(profile.brand) + ' · ' + esc(profile.city) + '</span>' +
+        '</div>' +
+      '</header>';
+
+    var body = '';
+    if (page === 'services') {
+      var services = profile.services || [];
+      body = '<div class="hv2-sec-split">' +
+          '<div class="hv2-sec-list">' + services.map(function (item, i) {
+            return '<article class="hv2-sec-row"><span class="hv2-sec-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+              '<div><strong>' + esc(item) + '</strong><small>Sample detail · add scope, price or duration and what to confirm before booking.</small></div>' +
+              '<span class="hv2-sec-badge">' + (i === 0 ? 'DETAIL' : 'SAMPLE') + '</span></article>';
+          }).join('') + '</div>' +
+        '<div class="hv2-sec-media">' +
+          placeholderFigure('', 'IMAGE PLACEHOLDER · 1600 × 1200') +
+          '<div class="hv2-sec-note"><strong>' + esc(profile.brand) + '</strong><p>' + esc(profile.note || 'Replace these prompts with approved details, current pricing and clear contact instructions.') + '</p></div>' +
+        '</div>' +
+      '</div>';
+    } else if (page === 'sections') {
+      var highlights = profile.highlights || [];
+      body = '<div class="hv2-sec-grid">' + highlights.map(function (item, i) {
+          return '<article class="hv2-sec-card"><span class="hv2-sec-card-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+            '<h2>' + esc(item) + '</h2><p>Illustrative content slot · replace with approved, current detail and a photograph.</p>' +
+            '<span class="hv2-sec-card-bar" aria-hidden="true"></span></article>';
+        }).join('') +
+        '<figure class="hv2-sec-gallery">' + placeholderFigure('', 'IMAGE PLACEHOLDER') + '</figure>' +
+      '</div>';
+    } else {
+      var people = [[profile.owner, profile.role]].concat(profile.team || []);
+      body = '<div class="hv2-sec-people">' + people.map(function (person, i) {
+          return '<article class="hv2-sec-person"><span class="hv2-sec-avatar" role="img" aria-label="Photo placeholder for ' + esc(person[0]) + '">' +
+            '<b aria-hidden="true">' + esc(String(person[0]).split(/\s+/).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase()) + '</b>' +
+            '<i aria-hidden="true">PHOTO</i></span>' +
+            '<div><strong>' + esc(person[0]) + '</strong><small>' + esc(person[1]) + (i === 0 ? ' · owner profile' : '') + '</small></div></article>';
+        }).join('') + '</div>' +
+        '<p class="hv2-sec-caveat">Fictional people and roles for this demonstration. Add real staff details only with their permission.</p>';
+    }
+
+    return '<div class="hv2-page" data-hero-variant="' + variant + '" data-hero-mode="' + mode + '" style="' + lookStyle(variant) + '">' +
+        '<div class="hv2-sec hv2-sec--' + page + '">' + head + body +
+          '<footer class="hv2-sec-foot"><span>' + esc(profile.category.toUpperCase()) + ' / ' + esc(profile.city.toUpperCase()) + '</span><span>FICTIONAL SAMPLE · PIXEL STUDIOS</span></footer>' +
+        '</div>' +
+      '</div>';
+  }
+
   root.PSHeroV2 = {
     batches:BATCHES,
     ids:BATCH_1.concat(BATCH_2,BATCH_3,BATCH_4),
     has:function (profile) { return !!(profile && BATCH[profile.id]); },
     markup:heroMarkup,
+    secondary:secondaryMarkup,
     accentFor:accentFor,
     variantKey:variantKey
   };

@@ -112,6 +112,14 @@ for (const p of profiles) {
       assert(/\bsrc="\.\.\/assets\/profile-art\//.test(img),p.id+' '+page+' image is local');
       assert(!/https?:\/\//.test(img),p.id+' '+page+' does not depend on remote image hosting');
     }
+    if(page!=='overview') {
+      assert(html.includes('class="hv2-sec hv2-sec--'+page+'"'),p.id+' '+page+' uses the niche secondary layout');
+      assert(html.includes('id="profile-preview-heading"'),p.id+' '+page+' keeps a single page heading');
+      assert(html.includes('data-preview-action'),p.id+' '+page+' offers the sample action');
+      assert(html.includes('FICTIONAL SAMPLE · PIXEL STUDIOS'),p.id+' '+page+' keeps the fictional-sample footer');
+      if(page==='team') assert(html.includes('PHOTO'),p.id+' team page offers photo placeholders');
+      else assert(html.includes('IMAGE PLACEHOLDER'),p.id+' '+page+' offers image placeholders');
+    }
     if(page==='overview') {
       assert(html.includes('SAMPLE'),p.id+' overview has page-specific detail');
       assert(html.includes('class="hv2 ')&&html.includes('aria-labelledby="profile-preview-heading"'),p.id+' overview has an accessible hero v2');
