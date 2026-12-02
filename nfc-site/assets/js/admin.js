@@ -22,6 +22,7 @@
 
   /* ---------------- guard ---------------- */
   var me = PixelAPI.user();
+  var isAdmin = !!(me && me.role === "admin");
   if (!PixelAPI.token()) {
     location.replace("login.html?next=" + encodeURIComponent("admin.html"));
     return;
@@ -98,6 +99,12 @@
   function actionsFor(u) {
     var meId = me && me.id;
     var out = "";
+    /* Staff are read-only: give them the page link, nothing else. */
+    if (!isAdmin) {
+      return u.slug
+        ? '<div class="row-actions"><a class="icon-btn" href="/card/' + encodeURIComponent(u.slug) + '.html" target="_blank" rel="noopener" title="Open their page" aria-label="Open page">' + ICON.open + '</a></div>'
+        : '<div class="row-actions"></div>';
+    }
     if (u.slug) {
       out += '<a class="icon-btn" href="/card/' + encodeURIComponent(u.slug) + '.html" target="_blank" rel="noopener" title="Open their page" aria-label="Open page">' + ICON.open + '</a>';
     }
@@ -250,7 +257,8 @@
     }
     if (res && res.ok === false) { deny("We couldn't check your access", res.error || "Try signing in again.", "Sign in", "login.html"); return; }
     var user = (res && res.user) || {};
-    if (user.role !== "admin") {
+    isAdmin = user.role === "admin";
+    if (user.role !== "admin" && user.role !== "staff") {
       deny("Admin access only", "This account is signed in as a " + (user.role || "customer") + ". Ask a studio admin to promote you, or sign in with an admin account.", "Back to dashboard", "index.html");
       return;
     }
@@ -258,6 +266,10 @@
     $("#whoName").textContent = user.name || "Admin";
     $("#whoRole").textContent = user.role;
     $("#adm").hidden = false;
+    if (!isAdmin) {
+      var hint = document.querySelector("#listMeta");
+      if (hint) hint.textContent = "Read-only — staff accounts can view accounts but not change them.";
+    }
     loadSummary();
     loadUsers();
   });

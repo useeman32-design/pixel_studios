@@ -393,6 +393,57 @@ Assert::same(200, $status, 'the admin can delete a user');
 Assert::same(0, (int)Api::$pdo->query('SELECT COUNT(*) FROM pages')->fetchColumn(), 'deleting the user cascades to their page');
 Assert::that($pages === 1, 'the page existed before the delete');
 
+/* ------------------------------------------- suspension is immediate --- */
+call('auth_route_register', [['name' => 'Amu Test', 'email' => 'amu@example.com', 'phone' => '+234 903 152 9999', 'password' => 'test-pass9']]);
+$victimId = (int)Api::$pdo->query("SELECT id FROM users WHERE email = 'amu@example.com'")->fetchColumn();
+
+[$st, $login] = call('auth_route_login', [['email' => 'amu@example.com', 'password' => 'test-pass9']]);
+$victimToken = $login['token'];
+
+$GLOBALS['__token'] = $victimToken;
+[$status] = call('auth_route_me');
+Assert::same(200, $status, 'the account works before suspension');
+
+$GLOBALS['__token'] = $adminToken;
+[$status, $r] = call('admin_route_user', [['id' => $victimId, 'action' => 'suspend']]);
+Assert::same(200, $status, 'the admin suspends the account');
+
+/* A token issued before the suspension must stop working at once. */
+$GLOBALS['__token'] = $victimToken;
+[$status] = call('auth_route_me');
+Assert::same(401, $status, 'the pre-suspension token no longer resolves');
+
+/* Even a still-valid token is refused by require_user(), not only at login. */
+Api::$pdo->prepare('UPDATE users SET status = ? WHERE id = ?')->execute(['suspended', $victimId]);
+$liveToken = str_repeat('c', 64);
+Api::$pdo->prepare('INSERT INTO auth_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)')
+    ->execute([$victimId, hash('sha256', $liveToken), gmdate('Y-m-d H:i:s', time() + 3600)]);
+$GLOBALS['__token'] = $liveToken;
+[$status] = call('auth_route_me');
+Assert::same(403, $status, 'a live token on a suspended account is refused with 403');
+
+/* ------------------------------------------------------------- staff ---- */
+Api::$pdo->prepare('UPDATE users SET status = ? WHERE id = ?')->execute(['active', $victimId]);
+Api::$pdo->prepare('UPDATE users SET role = ? WHERE id = ?')->execute(['staff', $victimId]);
+
+[$st, $staffLogin] = call('auth_route_login', [['email' => 'amu@example.com', 'password' => 'test-pass9']]);
+$GLOBALS['__token'] = $staffLogin['token'];
+
+[$status] = call('admin_route_summary');
+Assert::same(200, $status, 'staff can read the summary');
+[$status] = call('admin_route_users', [['q' => '']]);
+Assert::same(200, $status, 'staff can list accounts');
+[$status] = call('admin_route_user', [['id' => $adminId, 'action' => 'suspend']]);
+Assert::same(403, $status, 'staff cannot change accounts');
+[$status] = call('admin_route_user', [['id' => $victimId, 'action' => 'make_admin']]);
+Assert::same(403, $status, 'staff cannot promote themselves');
+
+$GLOBALS['__token'] = $adminToken;
+[$status, $r] = call('admin_route_user', [['id' => $victimId, 'action' => 'make_customer']]);
+Assert::same('customer', $r['user']['role'], 'an admin can demote staff again');
+[$status, $r] = call('admin_route_user', [['id' => $victimId, 'action' => 'resend_welcome']]);
+Assert::same(200, $status, 'resend_welcome reports success');
+
 /* ------------------------------------------------------------- migrations */
 [$status] = call('auth_route_migrate', [['key' => 'wrong']]);
 Assert::same(403, $status, 'the migrate route rejects a wrong key');

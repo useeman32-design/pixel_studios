@@ -16,7 +16,7 @@ function require_user(): array
         fail('Not signed in', 401);
     }
     $st = db()->prepare(
-        'SELECT u.id, u.name, u.email, u.phone
+        'SELECT u.id, u.name, u.email, u.phone, u.role, u.status
            FROM auth_tokens t JOIN users u ON u.id = t.user_id
           WHERE t.token_hash = ? AND t.expires_at > NOW() AND t.revoked_at IS NULL
           LIMIT 1'
@@ -25,6 +25,9 @@ function require_user(): array
     $row = $st->fetch();
     if (!$row) {
         fail('Not signed in', 401);
+    }
+    if (($row['status'] ?? 'active') === 'suspended') {
+        fail('This account is suspended. Please contact the studio.', 403);
     }
     return $row;
 }

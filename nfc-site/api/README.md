@@ -92,7 +92,15 @@ The front-end is already wired: `PixelAPI.base = "../api"`, `DASH.api =
 
 `action` is one of `suspend`, `activate`, `make_admin`, `make_staff`,
 `make_customer`, `delete`, `resend_welcome`. An admin cannot suspend or delete
-themselves. Suspending revokes every token that account holds.
+themselves. Suspending revokes every token that account holds **and**
+`require_user()` refuses the account while its status is `suspended`, so an
+existing token cannot outlive the suspension.
+
+**Roles.** `customer` sees only their own data. `staff` can open the admin panel
+and read the summary and account list, but every mutating route calls
+`require_admin()` and answers `403`. `admin` can do everything. Grant the first
+admin by hand in phpMyAdmin (`UPDATE users SET role='admin' WHERE …`) — an admin
+cannot be created through the public API.
 
 **Auth** is a bearer token: `Authorization: Bearer <token>`, where the token is
 the 64-character hex string issued by `backend/login.php` / `backend/register.php`.

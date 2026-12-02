@@ -138,7 +138,7 @@ function token(): ?string
 
 /**
  * Resolve the signed-in user from the bearer token.
- * Returns ['id'=>int,'name'=>string,'email'=>string,'phone'=>string] or null.
+ * Returns the user row (id, name, email, phone, role, status …) or null.
  */
 function auth_user(): ?array
 {
@@ -148,7 +148,7 @@ function auth_user(): ?array
     }
     $hash = hash('sha256', $t);
     $st = db()->prepare(
-        'SELECT u.id, u.name AS name, u.email, u.phone, t.user_id
+        'SELECT u.id, u.name AS name, u.email, u.phone, u.role, u.status, t.user_id
            FROM auth_tokens t
            JOIN users u ON u.id = t.user_id
           WHERE t.token_hash = ? AND t.expires_at > NOW() AND t.revoked_at IS NULL
@@ -165,6 +165,10 @@ function require_user(): array
     $u = auth_user();
     if (!$u) {
         fail('Not signed in', 401);
+    }
+    /* A suspension lands immediately, even on a token issued before it. */
+    if (($u['status'] ?? 'active') === 'suspended') {
+        fail('This account is suspended. Please contact the studio.', 403);
     }
     return $u;
 }

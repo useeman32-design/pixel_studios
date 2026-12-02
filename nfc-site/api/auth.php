@@ -251,6 +251,41 @@ function auth_send_reset_email(string $to, string $name, string $link): bool
     return auth_send_mail($to, 'Reset your ' . $cfg['brand'] . ' password', $body);
 }
 
+/**
+ * Welcome note, sent once at sign-up and on demand from the admin panel.
+ * Includes the confirmation link when the address is still unconfirmed, so
+ * the two emails do not arrive as a pair.
+ */
+function auth_send_welcome(int $userId, bool $resend = false): bool
+{
+    $cfg = auth_config();
+    $row = auth_row($userId);
+    $first = explode(' ', trim((string)$row['name']))[0] ?: 'there';
+
+    $link = rtrim(PUBLIC_BASE, '/') . '/dashboard/';
+    $body = "Hi " . $first . ",\n\n"
+        . ($resend ? "Here is your " . $cfg['brand'] . " account again.\n\n"
+                   : "Welcome to " . $cfg['brand'] . ". Your account is ready.\n\n")
+        . "Sign in any time: " . $link . "\n\n"
+        . "Your page address: " . rtrim(PUBLIC_BASE, '/') . "/card/" . page_slug_of($userId) . "\n\n"
+        . "Two things worth doing first:\n"
+        . "  1. Fill in your business page — it is what people see when they tap your card.\n"
+        . "  2. Publish your card from My devices once the details are right.\n\n"
+        . "Your first card ships paused so nothing half-finished goes live.\n\n"
+        . "If you did not create this account, reply to this email and we will remove it.\n\n"
+        . $cfg['brand'];
+
+    return auth_send_mail((string)$row['email'], ($resend ? 'Your ' : 'Welcome to ') . $cfg['brand'] . ' account', $body);
+}
+
+/** The slug of a user's page, or '' when they have none yet. */
+function page_slug_of(int $userId): string
+{
+    $st = db()->prepare('SELECT slug FROM pages WHERE user_id = ? ORDER BY id ASC LIMIT 1');
+    $st->execute([$userId]);
+    return (string)($st->fetchColumn() ?: '');
+}
+
 function auth_send_verify_email(string $to, string $name, string $link): bool
 {
     $cfg = auth_config();
@@ -335,6 +370,11 @@ function auth_route_register(array $in): void
     }
 
     /* The account exists now. A mail or token hiccup must not undo that. */
+    try {
+        auth_send_welcome($userId);
+    } catch (Throwable $e) {
+        error_log('auth_send_welcome: ' . $e->getMessage());
+    }
     try {
         auth_send_verification($userId);
     } catch (Throwable $e) {
@@ -589,12 +629,25 @@ function auth_route_resend(): void
 }
 
 /* ---------------------------------------------------------------- admin -- */
-function require_admin(): array
+function require_staff(): array
 {
     $user = require_user();
     $row = auth_row((int)$user['id']);
-    if (($row['role'] ?? 'customer') !== 'admin') {
-        fail('Admin access required.', 403);
+    if (!in_array($row['role'] ?? 'customer', ['admin', 'staff'], true)) {
+        fail('Studio access required.', 403);
+    }
+    return $row;
+}
+
+/**
+ * Admin panel access: staff can look, only admins can act. Every mutating
+ * route calls this, so a staff account is read-only by construction.
+ */
+function require_admin(): array
+{
+    $row = require_staff();
+    if ($row['role'] !== 'admin') {
+        fail('Only an admin can change accounts.', 403);
     }
     return $row;
 }
@@ -602,7 +655,7 @@ function require_admin(): array
 /** GET /api/admin/users?q=&status=&role=&page= */
 function admin_route_users(array $query): void
 {
-    require_admin();
+    require_staff();
     $q = trim((string)($query['q'] ?? ''));
     $status = trim((string)($query['status'] ?? ''));
     $role = trim((string)($query['role'] ?? ''));
@@ -696,7 +749,7 @@ function admin_route_user(array $in): void
             ok(['deleted' => true, 'id' => $id]);
             return;
         case 'resend_welcome':
-            /* Placeholder: hook your welcome email here. */
+            auth_send_welcome($id, true);
             break;
         default:
             fail('Unknown action.', 422);
@@ -708,7 +761,7 @@ function admin_route_user(array $in): void
 /** GET /api/admin/summary — the numbers the admin panel shows at the top */
 function admin_route_summary(): void
 {
-    require_admin();
+    require_staff();
     $pdo = db();
     $one = function (string $sql) use ($pdo) {
         return (int)$pdo->query($sql)->fetchColumn();

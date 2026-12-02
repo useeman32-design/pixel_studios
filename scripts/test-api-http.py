@@ -164,6 +164,28 @@ def main():
     st, r = call("POST", "admin/user", {"id": uid, "action": "make_staff"}, token=admin)
     step("admin can promote to staff", r["user"]["role"] == "staff", r["user"]["role"])
 
+    # ---------- staff are read-only ----------
+    st, r = call("POST", "auth/login", {"email": email, "password": password})
+    staff = r["token"]
+    st, r = call("GET", "admin/summary", token=staff)
+    step("staff can read the summary", st == 200 and r.get("ok"), (st, r.get("error")))
+    st, r = call("GET", "admin/users?q=" + STAMP, token=staff)
+    step("staff can list accounts", st == 200 and r.get("ok"), (st, r.get("error")))
+    st, r = call("POST", "admin/user", {"id": uid, "action": "suspend"}, token=staff)
+    step("staff cannot suspend anyone", st == 403, (st, r.get("error")))
+    st, r = call("POST", "admin/user", {"id": uid, "action": "make_admin"}, token=staff)
+    step("staff cannot promote themselves", st == 403, (st, r.get("error")))
+
+    # ---------- suspension hits live tokens ----------
+    st, r = call("POST", "auth/login", {"email": email, "password": password})
+    live = r.get("token")
+    st, r = call("POST", "admin/user", {"id": uid, "action": "suspend"}, token=admin)
+    st, r = call("GET", "auth/me", token=live)
+    step("a suspended account's live token stops working", st in (401, 403), (st, r.get("error"), r.get("token")))
+    st, r = call("POST", "admin/user", {"id": uid, "action": "make_customer"}, token=admin)
+    st, r = call("POST", "admin/user", {"id": uid, "action": "activate"}, token=admin)
+    step("admin restores the account", r["user"]["status"] == "active", r.get("user"))
+
     st, r = call("POST", "admin/user", {"id": uid, "action": "delete"}, token=admin)
     step("admin can delete the account", st == 200 and r.get("deleted"), (st, r))
     st, r = call("GET", "page?slug=" + slug)
