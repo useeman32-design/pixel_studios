@@ -62,6 +62,11 @@
       Settings
     </button>
 
+    <a class="side-item" href="admin.html" id="adminLink" style="display:none;margin-top:4px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      Admin panel
+    </a>
+
     <div class="side-user">
       <span class="av">AB</span>
       <span><span class="nm">Amina Bello</span><br /><span class="pl">Premium plan</span></span>
@@ -577,7 +582,8 @@
             <div class="panel" style="margin-top: 16px;">
               <div class="panel-head"><div><h3>Security</h3><p>Password and sessions.</p></div></div>
               <div class="panel-body">
-                <div class="field"><label for="s-pass">New password</label><input class="input" id="s-pass" type="password" placeholder="At least 8 characters" /></div>
+                <div class="field"><label for="s-pass-current">Current password</label><input class="input" id="s-pass-current" type="password" placeholder="The one you signed in with" autocomplete="current-password" /></div>
+                <div class="field"><label for="s-pass">New password</label><input class="input" id="s-pass" type="password" placeholder="At least 8 characters" autocomplete="new-password" /></div>
                 <div class="field"><label for="s-pass2">Confirm password</label><input class="input" id="s-pass2" type="password" placeholder="Repeat it" /></div>
                 <button class="btn btn-dark btn-sm" id="changePassBtn">Update password</button>
                 <div class="setting-row" style="margin-top: 8px;">
@@ -596,7 +602,7 @@
                   <span class="pill pill-dark" style="padding: 6px 13px; font-size: 12px;">Premium Portfolio</span>
                   <span style="font-size:12.5px; color: var(--ink-3);">One-time ₦45,000 · PVC card</span>
                 </div>
-                <div class="setting-row"><div class="tx"><div class="t1">Live business page</div><div class="t2">pixelstudios.com/card/amina</div></div><span class="pill pill-live"><span class="dot"></span>Included</span></div>
+                <div class="setting-row"><div class="tx"><div class="t1">Live business page</div><div class="t2"><a id="pageLiveLink" href="#" target="_blank" rel="noopener">pixelstudios.com/card/…</a></div></div><span class="pill pill-live"><span class="dot"></span>Included</span></div>
                 <div class="setting-row"><div class="tx"><div class="t1">Tap analytics</div><div class="t2">Views, taps, clicks per device</div></div><span class="pill pill-live"><span class="dot"></span>Included</span></div>
                 <div class="setting-row"><div class="tx"><div class="t1">Team cards</div><div class="t2">Up to 25 members</div></div><span class="pill pill-live"><span class="dot"></span>Included</span></div>
                 <div class="setting-row"><div class="tx"><div class="t1">Digital menu</div><div class="t2">Add for ₦25,000 – ₦45,000</div></div><button class="btn btn-outline btn-sm" data-modal="add-on">Add</button></div>
@@ -641,6 +647,7 @@
 
 <script src="../assets/js/qr.js?v=2.0"></script>
 <script src="../assets/js/theme.js?v=2.0"></script>
+  <script src="../assets/js/pixel-api.js?v=1.0"></script>
   <script src="../assets/js/dashboard.js?v=2.0"></script>
 </body>
 </html>

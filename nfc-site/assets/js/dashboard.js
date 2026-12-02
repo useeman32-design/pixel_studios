@@ -54,12 +54,20 @@
      While false the dashboard runs on the demo data below, so you can
      show it to clients straight after uploading to cPanel.
      ============================================================ */
-  var REQUIRE_LOGIN = false;
+  var REQUIRE_LOGIN = true;
   var LOGIN_URL = "login.html";
+  var session = { token: null, user: null };
+
+  function readSession() {
+    try {
+      session.token = localStorage.getItem("ps_auth_token");
+      session.user = JSON.parse(localStorage.getItem("ps_auth_user") || "null");
+    } catch (e) { session.token = null; session.user = null; }
+  }
+
   if (REQUIRE_LOGIN) {
-    var saved = null;
-    try { saved = localStorage.getItem("ps_auth_token"); } catch (e) {}
-    if (!saved) {
+    readSession();
+    if (!session.token) {
       window.location.replace(LOGIN_URL + "?next=" + encodeURIComponent("index.html"));
     }
   }
@@ -68,7 +76,7 @@
      DATA  ← replace with your API response
      ============================================================ */
   var DASH = {
-    api: "",                                  // ← your API root
+    api: "../api",                            // same-site API root (api/index.php)
     owner: { name: "Amina Bello", first: "Amina", plan: "Premium Portfolio", initials: "AB" },
     pageUrl: "https://pixelstudios.com/card/amina",
     stats: { views: 1284, taps: 342, saves: 96, chats: 71 },
@@ -159,23 +167,110 @@
 
   /* ---------------- API plumbing (fill in DASH.api later) ---------------- */
   var Dash = {
+    /** GET /api/dashboard — the payload the renderers below expect. */
     load: function () {
       if (!DASH.api) return Promise.resolve(DASH);
-      return fetch(DASH.api.replace(/\/$/, "") + "/dashboard", { headers: { Authorization: "Bearer " + (localStorage.getItem("ps_auth_token") || "") } })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (d && d.ok !== false) { Object.assign(DASH, d.data || d); renderAll(); } return DASH; })
-        .catch(function () { return DASH; });
+      return fetch(DASH.api.replace(/\/$/, "") + "/dashboard", {
+        headers: { Authorization: "Bearer " + (session.token || "") },
+        credentials: "same-origin"
+      })
+        .then(function (r) {
+          if (r.status === 401) { signOut(); return null; }
+          return r.json();
+        })
+        .then(function (d) {
+          if (!d) return DASH;
+          if (d.ok === false) { say(d.error || "Could not load your dashboard"); return DASH; }
+          applyPayload(d.data || d);
+          renderAll();
+          return DASH;
+        })
+        .catch(function () {
+          say("Working offline — showing the last loaded data");
+          return DASH;
+        });
     },
+
+    /** POST /api/<what> — page, device, team, menu, account, password … */
     save: function (what, body) {
       if (!DASH.api) return Promise.resolve({ ok: true, offline: true });
       return fetch(DASH.api.replace(/\/$/, "") + "/" + what, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (localStorage.getItem("ps_auth_token") || "") },
-        body: JSON.stringify(body)
-      }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: "Network error" }; });
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (session.token || "") },
+        credentials: "same-origin",
+        body: JSON.stringify(body || {})
+      })
+        .then(function (r) {
+          if (r.status === 401) { signOut(); }
+          return r.json();
+        })
+        .then(function (res) {
+          if (res && res.ok === false) say(res.error || "That didn't save");
+          return res;
+        })
+        .catch(function () { return { ok: false, error: "Network error" }; });
     }
   };
   window.Dash = Dash;
+
+  /** Fold the API payload into DASH and refresh the chrome around it. */
+  function applyPayload(data) {
+    ["owner", "pageUrl", "stats", "deltas", "series", "devices", "actions",
+     "activity", "page", "services", "weeks", "team", "orders", "menu"].forEach(function (k) {
+      if (data[k] !== undefined) DASH[k] = data[k];
+    });
+
+    /* A brand-new account has no analytics yet — keep the renderers safe. */
+    DASH.devices = DASH.devices || [];
+    DASH.actions = DASH.actions || [];
+    DASH.activity = DASH.activity || [];
+    DASH.weeks = DASH.weeks || [];
+    DASH.team = DASH.team || [];
+    DASH.orders = DASH.orders || [];
+    DASH.menu = DASH.menu || [];
+    DASH.services = DASH.services || [];
+    DASH.series = DASH.series || DASH.series;
+    DASH.page = DASH.page || {};
+    DASH.page.buttons = DASH.page.buttons || {};
+    if (data.account) DASH.account = data.account;
+    if (data.role) DASH.role = data.role;
+
+    var name = (DASH.owner && DASH.owner.name) || (DASH.account && DASH.account.name) || "";
+    var first = name.split(" ")[0] || "there";
+    DASH.owner.first = DASH.owner.first || first;
+    var ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join("");
+    DASH.owner.initials = DASH.owner.initials || ini || "PS";
+
+    var nm = $(".side-user .nm"), pl = $(".side-user .pl"), av = $(".side-user .av");
+    if (nm && name) nm.textContent = name;
+    if (pl && DASH.owner.plan) pl.textContent = DASH.owner.plan;
+    if (av && DASH.owner.initials) av.textContent = DASH.owner.initials;
+
+    var link = $("#pageLiveLink");
+    if (link && DASH.pageUrl) { link.href = DASH.pageUrl; link.textContent = String(DASH.pageUrl).replace(/^https?:\/\//, ""); }
+
+    var cnt = $("#devCount");
+    if (cnt) cnt.textContent = (DASH.devices || []).length;
+
+    if (DASH.role === "admin" || DASH.role === "staff") {
+      var adminLink = $("#adminLink");
+      if (adminLink) adminLink.style.display = "";
+    }
+  }
+
+  /** End the session on both sides and return to sign-in. */
+  function signOut() {
+    var done = function () {
+      try { localStorage.removeItem("ps_auth_token"); localStorage.removeItem("ps_auth_user"); } catch (e) {}
+      location.href = LOGIN_URL;
+    };
+    if (!DASH.api) { done(); return; }
+    fetch(DASH.api.replace(/\/$/, "") + "/auth/logout", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + (session.token || "") },
+      credentials: "same-origin"
+    }).then(done).catch(done);
+  }
 
   /* ---------------- toast ---------------- */
   var toast = $("#toast"), toastText = $("#toastText"), tt = null;
@@ -734,11 +829,7 @@
         '<p style="font-size:13.5px;color:var(--ink-2);margin-bottom:18px;">Your pages and devices stay live — logging out only ends this session.</p>' +
         '<div class="row-2"><button class="btn btn-outline" data-close>Stay</button>' +
         '<button class="btn btn-danger" id="doLogout">Log out</button></div>';
-      $("#doLogout").addEventListener("click", function () {
-        try { localStorage.removeItem("ps_auth_token"); localStorage.removeItem("ps_auth_user"); } catch (e) {}
-        Dash.save("logout", {});
-        window.location.href = LOGIN_URL;
-      });
+      $("#doLogout").addEventListener("click", function () { signOut(); });
     }
 
     else if (kind === "pause-all") {
@@ -1023,16 +1114,24 @@
     say("Account saved");
   });
   if ($("#changePassBtn")) $("#changePassBtn").addEventListener("click", function () {
+    var cur = $("#s-pass-current") ? $("#s-pass-current").value : "";
     var a = $("#s-pass").value, b = $("#s-pass2").value;
+    if (!cur) { say("Enter your current password"); $("#s-pass-current").focus(); return; }
     if (a.length < 8) { say("Use at least 8 characters"); return; }
+    if (/^[a-z]+$/i.test(a)) { say("Add a number or symbol"); return; }
     if (a !== b) { say("Passwords don't match"); return; }
-    Dash.save("password", { password: a });
-    $("#s-pass").value = ""; $("#s-pass2").value = "";
-    say("Password updated");
+    Dash.save("auth/password", { current: cur, password: a }).then(function (res) {
+      if (!res || res.ok === false) return;            // save() already showed why
+      try { localStorage.setItem("ps_auth_token", res.token); } catch (e) {}
+      session.token = res.token;
+      $("#s-pass-current").value = ""; $("#s-pass").value = ""; $("#s-pass2").value = "";
+      say("Password updated — other devices signed out");
+    });
   });
   if ($("#revokeBtn")) $("#revokeBtn").addEventListener("click", function () {
-    Dash.save("sessions/revoke", {});
-    say("Other sessions signed out");
+    Dash.save("sessions/revoke", {}).then(function (res) {
+      if (res && res.ok !== false) say("Other sessions signed out");
+    });
   });
   if ($("#addMemberBtn")) $("#addMemberBtn").addEventListener("click", function () { openModal("add-member"); });
 

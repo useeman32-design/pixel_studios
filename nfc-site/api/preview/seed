@@ -1,0 +1,19 @@
+<?php
+/**
+ * Local preview helper:  GET /api/preview/seed
+ * Creates the SQLite schema and inserts the demo accounts once.
+ * Only reachable when the server was started with PIXEL_SQLITE set.
+ */
+
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/config.php';
+require dirname(__DIR__) . '/auth.php';
+
+if (!defined('PIXEL_PREVIEW')) {
+    http_response_code(404);
+    echo json_encode(['ok' => false, 'error' => 'Not available']);
+    exit;
+}
+
+echo json_encode(preview_seed());

@@ -23,6 +23,35 @@ define('PUBLIC_BASE', 'https://pixelstudios.com');
 
 /** Bearer tokens live this long (seconds). 30 days. */
 define('TOKEN_TTL', 2592000);
+
+/** Password-reset links live this long (seconds). One hour. */
+define('RESET_TTL', 3600);
+
+/** From address for reset emails. Use a mailbox on your own domain. */
+define('MAIL_FROM', 'hello@pixelstudios.ng');
+define('BRAND_NAME', 'Pixel Studios');
+
+/**
+ * One-off schema key. Set a long random string, then call
+ *   POST /api/auth/migrate {"key":"…"}
+ * once and set it back to '' afterwards.
+ */
+define('MIGRATE_KEY', '');
+/* ====================================================================== */
+
+/*
+ * Local/offline preview only. On the real host DB_HOST is a normal hostname
+ * and none of this runs. Point the front-end at the bundled PHP server:
+ *
+ *   PIXEL_SQLITE=/absolute/path/to/preview.sqlite \
+ *     php -S 0.0.0.0:8000 -t nfc-site nfc-site/api/router.php
+ *
+ * and bootstrap it once with  /api/preview/seed . Keep this off in production.
+ */
+if (getenv('PIXEL_SQLITE')) {
+    define('PIXEL_PREVIEW', true);
+    require_once __DIR__ . '/preview/db.php';
+}
 /* ====================================================================== */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -44,6 +73,14 @@ if (empty($_SERVER['HTTP_AUTHORIZATION']) && !empty($_SERVER['REDIRECT_HTTP_AUTH
 function db(): PDO
 {
     static $pdo = null;
+    /* Declared first: a static initializer in a branch would reset on every call. */
+    static $preview = null;
+    if (defined('PIXEL_PREVIEW')) {
+        if ($preview === null) {
+            $preview = preview_db();
+        }
+        return $preview;
+    }
     if ($pdo === null) {
         try {
             $pdo = new PDO(
@@ -127,6 +164,13 @@ function require_user(): array
         fail('Not signed in', 401);
     }
     return $u;
+}
+
+/** Trim and clamp a free-text field before it reaches the database. */
+function clean_str(string $value, int $max = 255): string
+{
+    $value = trim(preg_replace('/\s+/u', ' ', $value) ?? '');
+    return mb_substr($value, 0, $max);
 }
 
 function slugify(string $s): string

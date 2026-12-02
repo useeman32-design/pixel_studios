@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){var t;try{t=localStorage.getItem("ps_theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admin · Pixel Studios</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/app.css?v=2.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23101418'/><g fill='%2300BFB8'><rect x='38' y='12' width='24' height='24' rx='5'/><rect x='12' y='38' width='24' height='24' rx='5'/><rect x='38' y='64' width='24' height='24' rx='5'/><rect x='64' y='38' width='24' height='24' rx='5'/></g></svg>" />
+  <style>
+    body { background: var(--bg); padding: 22px 18px 60px; }
+
+    .adm { max-width: 1180px; margin: 0 auto; }
+
+    .adm-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    .adm-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+    .adm-brand img { height: 32px; width: auto; }
+    .adm-brand span { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+    .adm-back { font-size: 13px; font-weight: 600; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+    .adm-back:hover { color: var(--ink); }
+    .adm-back svg { width: 15px; height: 15px; }
+
+    .who { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border: 1px solid var(--hairline); border-radius: var(--pill); background: var(--surface); }
+    .who .nm { font-size: 13px; font-weight: 600; }
+    .who .role { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--brand-deep); font-weight: 700; }
+    .who button { border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink-3); }
+    .who button:hover { background: var(--surface-2); color: var(--ink); }
+    .who button svg { width: 15px; height: 15px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .kpi { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: 15px 16px; box-shadow: var(--shadow-sm); }
+    .kpi .k { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+    .kpi .v { font-size: 26px; font-weight: 800; letter-spacing: -.04em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi .s { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+
+    .panel { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .panel-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 18px; border-bottom: 1px solid var(--hairline); }
+    .panel-head h2 { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+    .panel-head p { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .toolbar .input, .toolbar .select { height: 38px; font-size: 13px; padding: 0 12px; border-radius: var(--pill); min-width: 0; }
+    .toolbar .input { width: 210px; }
+
+    .tbl-wrap { overflow-x: auto; }
+    table.users { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 720px; }
+    table.users th {
+      text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+      color: var(--ink-3); padding: 11px 16px; background: var(--surface-2); border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+    table.users td { padding: 12px 16px; border-bottom: 1px solid var(--hairline); vertical-align: middle; }
+    table.users tr:last-child td { border-bottom: 0; }
+    table.users tbody tr:hover { background: var(--surface-2); }
+    .u-cell { display: flex; align-items: center; gap: 11px; }
+    .u-av { width: 34px; height: 34px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-deep); display: grid; place-items: center; font-size: 12.5px; font-weight: 800; flex: 0 0 auto; }
+    .u-nm { font-weight: 600; line-height: 1.25; }
+    .u-em { font-size: 12px; color: var(--ink-3); }
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: var(--pill); font-size: 11.5px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+    .tag .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .tag.active { background: rgba(0, 179, 171, .14); color: #00726c; }
+    .tag.suspended { background: rgba(224, 82, 82, .13); color: #a03a3a; }
+    .tag.pending { background: rgba(224, 160, 58, .16); color: #96631a; }
+    .tag.admin { background: var(--dark); color: #fff; }
+    .tag.staff { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--hairline-2); }
+    .tag.customer { background: var(--surface-2); color: var(--ink-3); border: 1px solid var(--hairline); }
+    [data-theme="dark"] .tag.active { color: #6fe3dc; }
+    [data-theme="dark"] .tag.suspended { color: #ff9a9a; }
+    [data-theme="dark"] .tag.pending { color: #f0c078; }
+    .slug { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--ink-2); }
+    .slug.none { color: var(--ink-3); font-style: italic; font-family: inherit; }
+    .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .icon-btn { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: var(--ink-3); border: 1px solid transparent; }
+    .icon-btn:hover { background: var(--surface-2); border-color: var(--hairline); color: var(--ink); }
+    .icon-btn.danger:hover { color: #a03a3a; border-color: #e6bcbc; background: #fbe9e9; }
+    .icon-btn svg { width: 15px; height: 15px; }
+
+    .empty { padding: 46px 18px; text-align: center; color: var(--ink-3); font-size: 14px; }
+    .empty b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+
+    .pager { display: flex; align-items: center; gap: 10px; padding: 13px 18px; border-top: 1px solid var(--hairline); font-size: 12.5px; color: var(--ink-3); }
+    .pager .btns { margin-left: auto; display: flex; gap: 6px; }
+
+    .flash { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+      background: var(--dark); color: #fff; padding: 11px 18px; border-radius: var(--pill); font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg); transition: opacity .22s, transform .22s; z-index: 60; max-width: 92vw; }
+    .flash.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .denied { max-width: 460px; margin: 12vh auto 0; text-align: center; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-xl); padding: 34px 28px; box-shadow: var(--shadow-md); }
+    .denied h1 { font-size: 22px; letter-spacing: -.03em; margin-bottom: 8px; }
+    .denied p { color: var(--ink-2); font-size: 14px; margin-bottom: 20px; }
+
+    @media (max-width: 620px) {
+      .toolbar { width: 100%; margin-left: 0; }
+      .toolbar .input { flex: 1; width: auto; }
+      .adm-brand span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="adm" id="adm" hidden>
+    <header class="adm-head">
+      <a class="adm-back" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Dashboard
+      </a>
+      <div class="adm-brand">
+        <img src="../assets/img/lockup-light.svg" alt="Pixel Studios" />
+        <span>Admin</span>
+      </div>
+      <div class="who">
+        <span><span class="nm" id="whoName">Admin</span><br /><span class="role" id="whoRole">admin</span></span>
+        <button id="signOut" title="Log out" aria-label="Log out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis" aria-label="Studio totals"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Accounts</h2>
+          <p id="listMeta">Everyone who has signed up.</p>
+        </div>
+        <div class="toolbar">
+          <input class="input" id="q" type="search" placeholder="Search name, email or phone" aria-label="Search accounts" />
+          <select class="select" id="status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="pending">Pending</option>
+          </select>
+          <select class="select" id="role" aria-label="Filter by role">
+            <option value="">All roles</option>
+            <option value="customer">Customers</option>
+            <option value="staff">Staff</option>
+            <option value="admin">Admins</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="users">
+          <thead>
+            <tr>
+              <th>Person</th>
+              <th>Page</th>
+              <th>Cards</th>
+              <th>Status</th>
+              <th>Role</th>
+              <th>Joined</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="pager" hidden>
+        <span id="pagerText"></span>
+        <span class="btns">
+          <button class="btn btn-outline btn-sm" id="prevPage">Previous</button>
+          <button class="btn btn-outline btn-sm" id="nextPage">Next</button>
+        </span>
+      </div>
+    </section>
+  </div>
+
+  <div class="denied" id="denied" hidden>
+    <h1 id="deniedTitle">Checking your access…</h1>
+    <p id="deniedText">One moment.</p>
+    <a class="btn btn-primary" href="login.html" id="deniedCta">Sign in</a>
+  </div>
+
+  <div class="flash" id="flash" role="status" aria-live="polite"></div>
+
+  <script src="../assets/js/theme.js?v=2.0"></script>
+  <script src="../assets/js/pixel-api.js?v=1.0"></script>
+  <script src="../assets/js/admin.js?v=1.0"></script>
+</body>
+</html>

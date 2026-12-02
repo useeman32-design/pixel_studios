@@ -26,10 +26,16 @@ CREATE TABLE IF NOT EXISTS users (
   facebook VARCHAR(190) NOT NULL DEFAULT '',
   linkedin VARCHAR(190) NOT NULL DEFAULT '',
   website VARCHAR(190) NOT NULL DEFAULT '',
+  role ENUM('customer','staff','admin') NOT NULL DEFAULT 'customer',
+  status ENUM('active','pending','suspended') NOT NULL DEFAULT 'active',
+  email_verified_at DATETIME NULL DEFAULT NULL,
+  last_login_at DATETIME NULL DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_users_email (email),
-  KEY idx_users_phone (phone)
+  KEY idx_users_phone (phone),
+  KEY idx_users_role (role),
+  KEY idx_users_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS auth_tokens (
@@ -44,11 +50,41 @@ CREATE TABLE IF NOT EXISTS auth_tokens (
   CONSTRAINT fk_tokens_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Single-use password resets. Only the SHA-256 of the emailed token is stored.
+CREATE TABLE IF NOT EXISTS password_resets (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_resets_hash (token_hash),
+  KEY idx_resets_user (user_id),
+  CONSTRAINT fk_resets_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Per-IP rate limiting for register / login / forgot / reset.
+CREATE TABLE IF NOT EXISTS auth_throttle (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  bucket VARCHAR(80) NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  created_at INT UNSIGNED NOT NULL,
+  KEY idx_throttle_lookup (bucket, ip, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Nigeria location fields used by Settings (MariaDB supports IF NOT EXISTS here;
 -- on MySQL 5.7 run the two ALTERs manually and ignore the duplicate-column error.)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS state VARCHAR(60) NOT NULL DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS lga   VARCHAR(60) NOT NULL DEFAULT '';
 ALTER TABLE auth_tokens ADD COLUMN IF NOT EXISTS revoked_at DATETIME NULL DEFAULT NULL;
+
+-- Accounts created before self-serve registration existed need the new columns.
+-- (MariaDB supports IF NOT EXISTS; on MySQL 5.7/8 run these once and ignore
+--  the duplicate-column error, or POST /api/auth/migrate with MIGRATE_KEY set.)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role ENUM('customer','staff','admin') NOT NULL DEFAULT 'customer';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS status ENUM('active','pending','suspended') NOT NULL DEFAULT 'active';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at DATETIME NULL DEFAULT NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at DATETIME NULL DEFAULT NULL;
 
 -- ---------- the live business page a card opens ----------------------------
 CREATE TABLE IF NOT EXISTS pages (

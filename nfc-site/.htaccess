@@ -18,7 +18,11 @@ DirectoryIndex index.html
   # pixelstudios.com/card/amina   ->  /card/amina.html
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
+  # /card/amina -> card/amina.html when it exists (the demo), otherwise
+  # serve card/page.html?slug=amina and let card-live.js fill it from the API.
+  RewriteCond %{DOCUMENT_ROOT}/card/$1.html -f
   RewriteRule ^card/([A-Za-z0-9_\-]+)/?$ card/$1.html [L,QSA]
+  RewriteRule ^card/([A-Za-z0-9_\-]+)/?$ card/page.html?slug=$1 [L,QSA]
 
   # pixelstudios.com/menu/aurelia ->  /card/aurelia.html?view=menu
   RewriteCond %{REQUEST_FILENAME} !-f

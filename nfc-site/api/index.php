@@ -18,16 +18,43 @@
  * AUTH     POST /api/password      {password}
  * AUTH     POST /api/sessions/revoke
  * AUTH     POST /api/logout
+ *
+ * PUBLIC   POST /api/auth/register  {name,email,phone,password,business?}
+ * PUBLIC   POST /api/auth/login     {email,password}
+ * PUBLIC   POST /api/auth/forgot    {email}
+ * PUBLIC   POST /api/auth/reset     {token,password}
+ * AUTH     GET  /api/auth/me
+ * AUTH     POST /api/auth/password  {current,password}
+ * AUTH     POST /api/auth/logout
+ * ADMIN    GET  /api/admin/summary
+ * ADMIN    GET  /api/admin/users    ?q=&status=&role=&page=
+ * ADMIN    POST /api/admin/user     {id,action}
  */
 
 declare(strict_types=1);
 require __DIR__ . '/config.php';
+require __DIR__ . '/auth.php';
 
 $route = trim((string)($_GET['route'] ?? ''), '/');
 $in    = body();
 
 try {
     switch ($route) {
+
+        /* -------------------------------------------------- AUTH -------- */
+        case 'auth/register': auth_route_register($in);
+        case 'auth/login':    auth_route_login($in);
+        case 'auth/logout':   auth_route_logout();
+        case 'auth/me':       auth_route_me();
+        case 'auth/password': auth_route_password($in);
+        case 'auth/forgot':   auth_route_forgot($in);
+        case 'auth/reset':    auth_route_reset($in);
+        case 'auth/migrate':  auth_route_migrate($in);
+
+        /* ------------------------------------------------- ADMIN -------- */
+        case 'admin/summary': admin_route_summary();
+        case 'admin/users':   admin_route_users($_GET);
+        case 'admin/user':    admin_route_user($in);
 
         /* ------------------------------------------------ PUBLIC -------- */
         case 'view': {
@@ -367,10 +394,11 @@ function dashboard_payload(array $user): array
         "SELECT
            (SELECT COUNT(*) FROM page_views WHERE page_id = ?) AS views,
            (SELECT COUNT(*) FROM page_views WHERE page_id = ? AND created_at > NOW() - INTERVAL 7 DAY) AS views7,
+           (SELECT COUNT(*) FROM click_events WHERE page_id = ?) AS taps,
            (SELECT COUNT(*) FROM click_events WHERE page_id = ? AND event = 'save_contact') AS saves,
            (SELECT COUNT(*) FROM click_events WHERE page_id = ? AND event = 'whatsapp') AS chats"
     );
-    $stats->execute([$pid, $pid, $pid, $pid]);
+    $stats->execute([$pid, $pid, $pid, $pid, $pid]);
     $s = $stats->fetch() ?: [];
 
     $series = series_14($pid);
@@ -395,7 +423,7 @@ function dashboard_payload(array $user): array
         'pageUrl'  => PUBLIC_BASE . '/card/' . $page['slug'],
         'stats'    => [
             'views' => (int)($s['views'] ?? 0),
-            'taps'  => (int)($s['views'] ?? 0),
+            'taps'  => (int)($s['taps'] ?? 0),
             'saves' => (int)($s['saves'] ?? 0),
             'chats' => (int)($s['chats'] ?? 0),
         ],
@@ -416,8 +444,7 @@ function dashboard_payload(array $user): array
 function series_14(int $pageId): array
 {
     $st = db()->prepare(
-        'SELECT DATE(created_at) d, COUNT(*) c,
-                SUM(CASE WHEN device_id IS NOT NULL THEN 1 ELSE 0 END) t
+        'SELECT DATE(created_at) d, COUNT(*) c
            FROM page_views
           WHERE page_id = ? AND created_at >= CURDATE() - INTERVAL 13 DAY
           GROUP BY DATE(created_at)'
@@ -425,7 +452,23 @@ function series_14(int $pageId): array
     $st->execute([$pageId]);
     $byDate = [];
     foreach ($st->fetchAll() as $r) {
-        $byDate[$r['d']] = ['c' => (int)$r['c'], 't' => (int)$r['t']];
+        $byDate[$r['d']] = ['c' => (int)$r['c'], 't' => 0];
+    }
+
+    /* A tap is any button press, so it comes from click_events. */
+    $tp = db()->prepare(
+        'SELECT DATE(created_at) d, COUNT(*) t
+           FROM click_events
+          WHERE page_id = ? AND created_at >= CURDATE() - INTERVAL 13 DAY
+          GROUP BY DATE(created_at)'
+    );
+    $tp->execute([$pageId]);
+    foreach ($tp->fetchAll() as $r) {
+        $key = $r['d'];
+        if (!isset($byDate[$key])) {
+            $byDate[$key] = ['c' => 0, 't' => 0];
+        }
+        $byDate[$key]['t'] = (int)$r['t'];
     }
 
     $labels = []; $views = []; $taps = [];
@@ -443,21 +486,19 @@ function series_14(int $pageId): array
 function week_deltas(int $pageId): array
 {
     $st = db()->prepare(
-        'SELECT
-           YEARWEEK(created_at, 3) w,
-           COUNT(*) views,
-           SUM(CASE WHEN device_id IS NOT NULL THEN 1 ELSE 0 END) taps
-         FROM page_views
-        WHERE page_id = ? AND created_at >= CURDATE() - INTERVAL 28 DAY
-        GROUP BY YEARWEEK(created_at, 3) ORDER BY w DESC LIMIT 4'
+        'SELECT YEARWEEK(created_at, 3) w, COUNT(*) views
+           FROM page_views
+          WHERE page_id = ? AND created_at >= CURDATE() - INTERVAL 28 DAY
+          GROUP BY YEARWEEK(created_at, 3) ORDER BY w DESC LIMIT 4'
     );
     $st->execute([$pageId]);
     $rows = $st->fetchAll();
 
     $cv = db()->prepare(
         "SELECT YEARWEEK(created_at, 3) w,
-                SUM(event = 'save_contact') saves,
-                SUM(event = 'whatsapp') chats
+                COUNT(*) taps,
+                SUM(CASE WHEN event = 'save_contact' THEN 1 ELSE 0 END) saves,
+                SUM(CASE WHEN event = 'whatsapp' THEN 1 ELSE 0 END) chats
            FROM click_events
           WHERE page_id = ? AND created_at >= CURDATE() - INTERVAL 28 DAY
           GROUP BY YEARWEEK(created_at, 3)"
@@ -465,17 +506,17 @@ function week_deltas(int $pageId): array
     $cv->execute([$pageId]);
     $clicks = [];
     foreach ($cv->fetchAll() as $r) {
-        $clicks[(int)$r['w']] = ['saves' => (int)$r['saves'], 'chats' => (int)$r['chats']];
+        $clicks[(int)$r['w']] = ['taps' => (int)$r['taps'], 'saves' => (int)$r['saves'], 'chats' => (int)$r['chats']];
     }
 
     $weeks = [];
     foreach ($rows as $i => $r) {
         $w  = (int)$r['w'];
-        $cl = $clicks[$w] ?? ['saves' => 0, 'chats' => 0];
+        $cl = $clicks[$w] ?? ['taps' => 0, 'saves' => 0, 'chats' => 0];
         $weeks[] = [
             'w'     => $i === 0 ? 'This week' : ($i === 1 ? 'Last week' : "$i weeks ago"),
             'views' => (int)$r['views'],
-            'taps'  => (int)$r['taps'],
+            'taps'  => $cl['taps'],
             'saves' => $cl['saves'],
             'chats' => $cl['chats'],
             'chg'   => 0,

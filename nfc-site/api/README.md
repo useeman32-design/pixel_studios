@@ -5,9 +5,12 @@ real accounts, real analytics and pages stored in a database.
 
 ```
 api/
-├── index.php     router — every endpoint lives here
+├── index.php     router — page, device, menu, team, analytics endpoints
+├── auth.php      register / login / reset / admin endpoints
 ├── config.php    DB credentials, CORS, auth + JSON helpers   ← EDIT THIS
 ├── schema.sql    tables + demo data                          ← IMPORT THIS
+├── router.php    routes pretty URLs for PHP's built-in server (local only)
+├── preview/      SQLite stand-in so the site runs without MySQL (local only)
 ├── .htaccess     sends /api/<route> to index.php?route=<route>
 └── README.md     this file
 ```
@@ -38,12 +41,21 @@ Any standard cPanel host has both.
    You should get JSON back. If you see the PHP source instead, PHP isn't
    enabled for that folder; if you get a 500, check *Errors* in cPanel —
    it's almost always the DB credentials.
-6. **Flip the front-end switches**
-   - `assets/js/card.js` → `PixelAPI.base = "/api"`
-   - `assets/js/dashboard.js` → `DASH.api = "/api"` and `REQUIRE_LOGIN = true`
-   - `assets/js/login.js` → `DEMO_MODE = false`
-7. **Delete the demo rows** at the bottom of `schema.sql` (or truncate
+6. **Create your admin account** — register normally through
+   `https://yourdomain.com/dashboard/login.html`, then in phpMyAdmin run:
+   ```sql
+   UPDATE users SET role = 'admin' WHERE email = 'you@yourdomain.com';
+   ```
+   The **Admin panel** link appears in the dashboard sidebar for admins and
+   staff. (Alternatively set `MIGRATE_KEY` in `config.php`, POST it once to
+   `/api/auth/migrate`, and set it back to `''`.)
+7. **Reset emails** — `mail()` works on cPanel out of the box. Set `MAIL_FROM`
+   to a mailbox on your own domain so the links don't land in spam.
+8. **Delete the demo rows** at the bottom of `schema.sql` (or truncate
    `users`, `pages`, `devices`, `orders`, `team_members` in phpMyAdmin).
+
+The front-end is already wired: `PixelAPI.base = "../api"`, `DASH.api =
+"../api"`, `REQUIRE_LOGIN = true`, `DEMO_MODE = false`.
 
 ---
 
@@ -64,6 +76,21 @@ Any standard cPanel host has both.
 | POST   | `/api/password`          | ✅   | `{password}` (min 8 chars)                      | `{ok}` |
 | POST   | `/api/sessions/revoke`   | ✅   | –                                               | `{ok}` |
 | POST   | `/api/logout`            | ✅   | –                                               | `{ok}` |
+| POST   | `/api/auth/register`     | –    | `{name,email,phone,password,business?}`          | `{ok, token, user, page:{slug,url}}` |
+| POST   | `/api/auth/login`        | –    | `{email,password}`                              | `{ok, token, user}` |
+| POST   | `/api/auth/logout`       | ✅   | –                                               | `{ok}` |
+| GET    | `/api/auth/me`           | ✅   | –                                               | `{ok, user}` |
+| POST   | `/api/auth/password`     | ✅   | `{current,password}`                            | `{ok, token}` (old tokens revoked) |
+| POST   | `/api/auth/forgot`       | –    | `{email}`                                       | `{ok, message}` (same answer either way) |
+| POST   | `/api/auth/reset`        | –    | `{token,password}`                              | `{ok, token}` (single use, 1 hour) |
+| POST   | `/api/auth/migrate`      | key  | `{key}`                                         | `{ok}` |
+| GET    | `/api/admin/summary`     | admin | –                                              | `{ok, data:{users,active,suspended,pages,livePages,cards,views7d,signups7d}}` |
+| GET    | `/api/admin/users`       | admin | `?q=&status=&role=&page=`                       | `{ok, data:{total,page,perPage,users[]}}` |
+| POST   | `/api/admin/user`        | admin | `{id,action}`                                   | `{ok, user}` |
+
+`action` is one of `suspend`, `activate`, `make_admin`, `make_staff`,
+`make_customer`, `delete`, `resend_welcome`. An admin cannot suspend or delete
+themselves. Suspending revokes every token that account holds.
 
 **Auth** is a bearer token: `Authorization: Bearer <token>`, where the token is
 the 64-character hex string issued by `backend/login.php` / `backend/register.php`.
@@ -72,7 +99,18 @@ be revoked. If your host strips the `Authorization` header, the `.htaccess` in
 `backend/` already forwards it as `REDIRECT_HTTP_AUTHORIZATION`.
 
 **Envelope** — every response is JSON: `{"ok":true, …}` or
-`{"ok":false,"error":"message"}` with a proper HTTP status (401 / 404 / 422 / 500).
+`{"ok":false,"error":"message"}` with a proper HTTP status
+(400 / 401 / 403 / 404 / 409 / 422 / 429 / 500).
+
+**Registration rules**
+
+- password ≥ 8 characters and must contain something that is not a letter;
+- email is lower-cased and must be unique (`409` if taken);
+- every new account gets **one page** (slug derived from their business or
+  name, de-duplicated with `-2`, `-3`) and **one paused card**, so the
+  dashboard has something real to show on first sign-in;
+- per-IP throttles: register 8 / 10 min, login 12 / 5 min, forgot 6 / 10 min,
+  reset 10 / 10 min (`429` when exceeded).
 
 ---
 
@@ -117,9 +155,12 @@ dashboard re-renders itself with no code changes.
 | `menu_categories`, `menu_items` | the digital menu                              |
 | `team_members`    | staff cards                                                  |
 | `orders`          | card/device order history with a 4-step progress tracker     |
+| `password_resets` | single-use SHA-256 reset tokens, 1-hour expiry               |
+| `auth_throttle`   | per-IP counters for register / login / forgot / reset        |
 
-"Taps" in the UI = `page_views` rows **with** a `device_id` (i.e. an actual NFC
-tap or a scanned device QR). "Views" = all `page_views` rows.
+"Views" = `page_views` rows. "Taps" = `click_events` rows — every button press
+on the page. ""Save contact" and "WhatsApp" are counted separately from
+`click_events.event`.
 
 To attribute a view to a specific device, programme the NFC tag with
 `https://pixelstudios.com/card/amina?dev=d2` — `device_id_from_referrer()`
@@ -151,12 +192,51 @@ The demo user seeded by `schema.sql` is `amina@aureliahomes.ng` / `Demo1234!`.
 
 ---
 
-## 6 · Security notes
+## 6 · Run it locally without MySQL
+
+`api/preview/` is a SQLite stand-in for the exact same endpoint code. It only
+loads when `PIXEL_SQLITE` is set, so it can never run on the live host.
+
+```bash
+# from the repo root
+PIXEL_SQLITE=/tmp/pixel-preview.sqlite \
+  php -S 0.0.0.0:8123 -t nfc-site nfc-site/api/router.php
+
+curl http://127.0.0.1:8123/api/preview/seed      # creates + seeds the demo data
+```
+
+Then open `http://127.0.0.1:8123/dashboard/login.html`:
+
+| Account | Password | Role |
+| ------- | -------- | ---- |
+| `admin@pixelstudios.test` | `Admin-pass1` | admin |
+| `amina@aureliahomes.ng` | `Amina-pass1` | customer, page + 3 cards |
+| `tunde@brewhaus.ng` | `Tunde-pass1` | customer, café page |
+
+Test suites (PHP 8.0+; downloaded static binary works too):
+
+```bash
+php scripts/test-api-auth.php                 # 64 assertions against SQLite
+python3 scripts/test-api-http.py http://127.0.0.1:8123
+node scripts/test-frontend-wiring.js          # markup ↔ script audit
+```
+
+---
+
+## 7 · Security notes
 
 - All queries are prepared statements; no string interpolation of user input.
 - Passwords are bcrypt-hashed via `password_hash()`.
 - Errors are logged server-side (`error_log`) and returned as a generic
   `"Server error"` — no stack traces leak to the client.
 - `api/.htaccess` denies direct web access to `.sql`, `.md`, `.log`, `.ini`.
-- Add rate limiting on `/api/view` and `/api/track` if you expect abuse —
-  a simple `INSERT … SELECT` guard on `(ip, page_id, minute)` is enough.
+- Auth routes are rate-limited per IP (`auth_throttle`); `/api/view` and
+  `/api/track` are not — add a guard on `(ip, page_id, minute)` if you expect
+  abuse.
+- Password reset tokens are stored as SHA-256 hashes, are single-use and
+  expire after `RESET_TTL` (1 hour). `/api/auth/forgot` answers identically
+  for known and unknown addresses so accounts cannot be enumerated.
+- Changing a password revokes every other token for that account.
+- `config.php` is web-accessible PHP but contains credentials; upload it
+  outside `public_html` and `require` it, or at minimum keep the file's
+  permissions at 600. **Never commit real credentials.**
