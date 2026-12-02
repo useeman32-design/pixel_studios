@@ -648,6 +648,25 @@
 <script src="../assets/js/qr.js?v=2.0"></script>
 <script src="../assets/js/theme.js?v=2.0"></script>
   <script src="../assets/js/pixel-api.js?v=1.0"></script>
+  <script>
+    /* Tell a first-time owner where to start — their page and card exist but
+       both are empty/paused until they fill them in. */
+    try {
+      var firstRun = sessionStorage.getItem("ps_first_run");
+      if (firstRun) {
+        sessionStorage.removeItem("ps_first_run");
+        window.addEventListener("load", function () {
+          setTimeout(function () {
+            var t = document.getElementById("toastText"), box = document.getElementById("toast");
+            if (!t || !box) return;
+            t.textContent = "Welcome — your page is live. Finish it in Business page, then publish your card.";
+            box.classList.add("show");
+            setTimeout(function () { box.classList.remove("show"); }, 6000);
+          }, 900);
+        });
+      }
+    } catch (e) {}
+  </script>
   <script src="../assets/js/dashboard.js?v=2.0"></script>
 </body>
 </html>

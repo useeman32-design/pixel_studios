@@ -108,7 +108,10 @@
   function finish(token, user, page) {
     store.set(KEYS.token, token);
     store.set(KEYS.user, JSON.stringify(user || {}));
-    if (page && page.slug) store.set("ps_page_slug", page.slug);
+    if (page && page.slug) {
+      store.set("ps_page_slug", page.slug);
+      try { sessionStorage.setItem("ps_first_run", "1"); } catch (e) {}
+    }
     location.href = next;
   }
 

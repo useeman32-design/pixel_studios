@@ -36,11 +36,13 @@ if ($path === 'dashboard') {
 
 /* --- /card/amina → /card/amina.html ------------------------------------- */
 if (preg_match('#^card/([A-Za-z0-9_\-]+)/?$#', $path, $m)) {
+    /* A hand-built page (the demo) wins; otherwise the live template. */
     if (is_file($root . '/card/' . $m[1] . '.html')) {
         readfile($root . '/card/' . $m[1] . '.html');
         return true;
     }
-    header('Location: /card/amina.html', true, 302);
+    $_GET['slug'] = $m[1];
+    readfile($root . '/card/page.html');
     return true;
 }
 
