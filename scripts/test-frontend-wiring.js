@@ -18,6 +18,7 @@ const PAGES = [
   { html: "dashboard/reset.html", scripts: ["assets/js/reset.js"] },
   { html: "dashboard/index.html", scripts: ["assets/js/dashboard.js"] },
   { html: "dashboard/admin.html", scripts: ["assets/js/admin.js"] },
+  { html: "dashboard/verify.html", scripts: [] },
   { html: "card/amina.html", scripts: ["assets/js/card.js", "assets/js/card-live.js"] },
   { html: "card/page.html", scripts: ["assets/js/card.js", "assets/js/card-live.js"] }
 ];

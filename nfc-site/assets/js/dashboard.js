@@ -170,6 +170,24 @@
     /** GET /api/dashboard — the payload the renderers below expect. */
     load: function () {
       if (!DASH.api) return Promise.resolve(DASH);
+
+      /* Keep the cached user fresh: role changes and email confirmation
+         happen elsewhere, and the banner depends on them. */
+      fetch(DASH.api.replace(/\/$/, "") + "/auth/me", {
+        headers: { Authorization: "Bearer " + (session.token || "") },
+        credentials: "same-origin"
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
+        if (me && me.user) {
+          session.user = me.user;
+          PixelAPI.saveSession(null, me.user);
+          renderVerifyBar();
+          if (me.user.role === "admin" || me.user.role === "staff") {
+            var a = $("#adminLink");
+            if (a) a.style.display = "";
+          }
+        }
+      }).catch(function () {});
+
       return fetch(DASH.api.replace(/\/$/, "") + "/dashboard", {
         headers: { Authorization: "Bearer " + (session.token || "") },
         credentials: "same-origin"
@@ -183,6 +201,7 @@
           if (d.ok === false) { say(d.error || "Could not load your dashboard"); return DASH; }
           applyPayload(d.data || d);
           renderAll();
+          renderVerifyBar();
           return DASH;
         })
         .catch(function () {
@@ -249,6 +268,13 @@
     var link = $("#pageLiveLink");
     if (link && DASH.pageUrl) { link.href = DASH.pageUrl; link.textContent = String(DASH.pageUrl).replace(/^https?:\/\//, ""); }
 
+    /* The "open live page" buttons should open this owner's card, not the demo. */
+    var slug = (DASH.page && DASH.page.slug) || null;
+    ["#pageLiveBtn", "#pageLiveBtn2", "#pageLiveBtn3"].forEach(function (sel) {
+      var b = $(sel);
+      if (b && slug) b.href = "../card/" + encodeURIComponent(slug) + ".html";
+    });
+
     var cnt = $("#devCount");
     if (cnt) cnt.textContent = (DASH.devices || []).length;
 
@@ -256,6 +282,39 @@
       var adminLink = $("#adminLink");
       if (adminLink) adminLink.style.display = "";
     }
+  }
+
+  /* ---------------- email confirmation banner ---------------- */
+  var VERIFY_DISMISSED = "ps_verify_dismissed";
+
+  function renderVerifyBar() {
+    var bar = $("#verifyBar");
+    if (!bar) return;
+    var user = session.user || {};
+    var dismissed = false;
+    try { dismissed = localStorage.getItem(VERIFY_DISMISSED) === String(user.id || ""); } catch (e) {}
+    bar.hidden = user.emailVerified !== false || dismissed;
+  }
+
+  if ($("#verifyResend")) {
+    $("#verifyResend").addEventListener("click", function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      Dash.save("auth/resend", {}).then(function (res) {
+        btn.disabled = false;
+        btn.textContent = "Send the link again";
+        say(res && res.ok !== false
+          ? "Check your inbox — a new link is on its way"
+          : "We couldn't send that just now");
+      });
+    });
+  }
+  if ($("#verifyDismiss")) {
+    $("#verifyDismiss").addEventListener("click", function () {
+      $("#verifyBar").hidden = true;
+      try { localStorage.setItem(VERIFY_DISMISSED, String((session.user || {}).id || "")); } catch (e) {}
+    });
   }
 
   /** End the session on both sides and return to sign-in. */
@@ -593,6 +652,43 @@
     });
     var bc = $("#bioCount");
     if (bc) bc.textContent = (DASH.page.bio || "").length;
+  }
+
+  /* ---------------- services editor ---------------- */
+  function renderServiceList() {
+    var host = $("#serviceList");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!DASH.services.length) {
+      host.appendChild(el("div", "", '<div style="font-size:13px;color:var(--ink-3);padding:10px 0;">No services yet — add your first one below.</div>'));
+      return;
+    }
+    DASH.services.forEach(function (sv, i) {
+      var row = el("div", "svc-edit");
+      row.style.cssText = "display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hairline);";
+      var name = document.createElement("input");
+      name.className = "input"; name.value = sv.n || ""; name.maxLength = 140;
+      name.setAttribute("aria-label", "Service name");
+      name.style.cssText = "flex:2;min-width:0;";
+      name.addEventListener("input", function () { DASH.services[i].n = name.value; renderPreview(); setDirty(true); });
+      var price = document.createElement("input");
+      price.className = "input"; price.value = sv.p || ""; price.maxLength = 60;
+      price.setAttribute("aria-label", "Service price");
+      price.style.cssText = "flex:1;min-width:0;max-width:150px;";
+      price.addEventListener("input", function () { DASH.services[i].p = price.value; renderPreview(); setDirty(true); });
+      var del = document.createElement("button");
+      del.className = "btn btn-ghost btn-sm";
+      del.type = "button";
+      del.setAttribute("aria-label", "Remove " + (sv.n || "service"));
+      del.innerHTML = "&times;";
+      del.style.cssText = "font-size:18px;line-height:1;padding:6px 10px;color:var(--ink-3);";
+      del.addEventListener("click", function () {
+        DASH.services.splice(i, 1);
+        renderServiceList(); renderPreview(); setDirty(true);
+      });
+      row.appendChild(name); row.appendChild(price); row.appendChild(del);
+      host.appendChild(row);
+    });
   }
 
   function renderPreview() {
@@ -1020,13 +1116,38 @@
       renderPreview(); setDirty(true);
     });
   });
+  if ($("#svc-add")) $("#svc-add").addEventListener("click", function () {
+    var n = $("#svc-name"), p = $("#svc-price");
+    var name = n.value.trim();
+    if (!name) { say("Give the service a name"); n.focus(); return; }
+    if (DASH.services.length >= 12) { say("Twelve services is the limit"); return; }
+    DASH.services.push({ n: name, p: p.value.trim() });
+    n.value = ""; p.value = "";
+    renderServiceList(); renderPreview(); setDirty(true);
+    n.focus();
+  });
+  ["#svc-name", "#svc-price"].forEach(function (sel) {
+    var inp = $(sel);
+    if (inp) inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); $("#svc-add").click(); }
+    });
+  });
+
   function savePage() {
     readForm();
-    Dash.save("page", DASH.page);
-    setDirty(false);
-    snapshot = JSON.stringify(DASH.page);
-    say("Page updated — changes are live");
-    if (navigator.vibrate) navigator.vibrate(8);
+    var st = $("#saveState");
+    if (st) st.textContent = "Saving…";
+    Dash.save("page", DASH.page).then(function (res) {
+      if (!res || res.ok === false) {
+        if (st) st.textContent = "Not saved — try again";
+        return;
+      }
+      setDirty(false);
+      snapshot = JSON.stringify(DASH.page);
+      if (st) st.textContent = "All changes saved";
+      say("Page updated — changes are live");
+      if (navigator.vibrate) navigator.vibrate(8);
+    });
   }
   ["#savePageBtn", "#savePageBtn2"].forEach(function (s) { if ($(s)) $(s).addEventListener("click", savePage); });
   if ($("#resetPageBtn")) $("#resetPageBtn").addEventListener("click", function () {
@@ -1151,6 +1272,7 @@
     renderActivity();
     renderActions();
     renderMenu();
+    renderServiceList();
     renderTeam();
     renderOrders();
     renderWeeks();

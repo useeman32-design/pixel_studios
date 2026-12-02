@@ -24,6 +24,8 @@
  * PUBLIC   POST /api/auth/forgot    {email}
  * PUBLIC   POST /api/auth/reset     {token,password}
  * AUTH     GET  /api/auth/me
+ * AUTH     POST /api/auth/verify    {token}               → confirm an email address
+ * AUTH     POST /api/auth/resend                          → send a fresh confirm link
  * AUTH     POST /api/auth/password  {current,password}
  * AUTH     POST /api/auth/logout
  * ADMIN    GET  /api/admin/summary
@@ -49,6 +51,8 @@ try {
         case 'auth/password': auth_route_password($in);
         case 'auth/forgot':   auth_route_forgot($in);
         case 'auth/reset':    auth_route_reset($in);
+        case 'auth/verify':   auth_route_verify($in);
+        case 'auth/resend':   auth_route_resend();
         case 'auth/migrate':  auth_route_migrate($in);
 
         /* ------------------------------------------------- ADMIN -------- */
@@ -370,10 +374,41 @@ function update_page(array $user, array $in): void
         $sets[] = 'buttons = ?';
         $args[] = json_encode($in['buttons']);
     }
-    if (!$sets) fail('Nothing to update', 422);
 
-    $args[] = $page['id'];
-    db()->prepare('UPDATE pages SET ' . implode(', ', $sets) . ', updated_at = NOW() WHERE id = ?')->execute($args);
+    /* services[] travels with the page save; it lives in its own table. */
+    $services = null;
+    if (isset($in['services']) && is_array($in['services'])) {
+        $services = [];
+        foreach (array_slice($in['services'], 0, 12) as $sv) {
+            if (!is_array($sv)) continue;
+            $name = clean_str((string)($sv['n'] ?? $sv['name'] ?? ''), 140);
+            if ($name === '') continue;
+            $services[] = [$name, clean_str((string)($sv['p'] ?? $sv['price'] ?? ''), 60)];
+        }
+    }
+
+    if (!$sets && $services === null) fail('Nothing to update', 422);
+
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        if ($sets) {
+            $args[] = $page['id'];
+            $pdo->prepare('UPDATE pages SET ' . implode(', ', $sets) . ', updated_at = NOW() WHERE id = ?')->execute($args);
+        }
+        if ($services !== null) {
+            $pdo->prepare('DELETE FROM services WHERE page_id = ?')->execute([$page['id']]);
+            $ins = $pdo->prepare('INSERT INTO services (page_id, name, price, position) VALUES (?, ?, ?, ?)');
+            foreach ($services as $i => $sv) {
+                $ins->execute([$page['id'], $sv[0], $sv[1], $i]);
+            }
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('update_page: ' . $e->getMessage());
+        fail('We could not save those changes', 500);
+    }
 }
 
 /** Shape consumed by assets/js/dashboard.js */

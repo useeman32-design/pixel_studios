@@ -63,6 +63,19 @@ CREATE TABLE IF NOT EXISTS password_resets (
   CONSTRAINT fk_resets_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Single-use email-confirmation tokens (sign-up, then /api/auth/verify).
+CREATE TABLE IF NOT EXISTS email_verifications (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_verify_hash (token_hash),
+  KEY idx_verify_user (user_id),
+  CONSTRAINT fk_verify_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Per-IP rate limiting for register / login / forgot / reset.
 CREATE TABLE IF NOT EXISTS auth_throttle (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

@@ -66,7 +66,7 @@ The front-end is already wired: `PixelAPI.base = "../api"`, `DASH.api =
 | POST   | `/api/view`              | –    | `{slug, ref?}`                                  | `{ok, views}` |
 | POST   | `/api/track`             | –    | `{slug, event}`                                 | `{ok}` |
 | GET    | `/api/page?slug=amina`   | –    | –                                               | `{ok, data:{…page}}` |
-| POST   | `/api/page`              | ✅   | any page field (see shape below)                | `{ok, data:{…page}}` |
+| POST   | `/api/page`              | ✅   | any page field + `services:[{n,p}]` (max 12)     | `{ok, data:{…page}}` |
 | GET    | `/api/dashboard`         | ✅   | –                                               | `{ok, data:{…everything}}` |
 | POST   | `/api/device`            | ✅   | `{id, status?\|link?\|name?\|remove?}`          | `{ok, data:{…device}}` |
 | POST   | `/api/devices/pause-all` | ✅   | `{status?:"live"}`                              | `{ok}` |
@@ -83,6 +83,8 @@ The front-end is already wired: `PixelAPI.base = "../api"`, `DASH.api =
 | POST   | `/api/auth/password`     | ✅   | `{current,password}`                            | `{ok, token}` (old tokens revoked) |
 | POST   | `/api/auth/forgot`       | –    | `{email}`                                       | `{ok, message}` (same answer either way) |
 | POST   | `/api/auth/reset`        | –    | `{token,password}`                              | `{ok, token}` (single use, 1 hour) |
+| POST   | `/api/auth/verify`       | –    | `{token}`                                       | `{ok, user}` (single use, 3 days) |
+| POST   | `/api/auth/resend`       | ✅   | –                                               | `{ok, message}` |
 | POST   | `/api/auth/migrate`      | key  | `{key}`                                         | `{ok}` |
 | GET    | `/api/admin/summary`     | admin | –                                              | `{ok, data:{users,active,suspended,pages,livePages,cards,views7d,signups7d}}` |
 | GET    | `/api/admin/users`       | admin | `?q=&status=&role=&page=`                       | `{ok, data:{total,page,perPage,users[]}}` |
@@ -156,6 +158,7 @@ dashboard re-renders itself with no code changes.
 | `team_members`    | staff cards                                                  |
 | `orders`          | card/device order history with a 4-step progress tracker     |
 | `password_resets` | single-use SHA-256 reset tokens, 1-hour expiry               |
+| `email_verifications` | single-use confirm tokens, 3-day expiry                  |
 | `auth_throttle`   | per-IP counters for register / login / forgot / reset        |
 
 "Views" = `page_views` rows. "Taps" = `click_events` rows — every button press

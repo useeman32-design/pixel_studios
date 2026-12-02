@@ -43,6 +43,13 @@ def step(name, cond, extra=""):
 
 
 def main():
+    # Local preview only: start from the seeded demo state so the per-IP
+    # throttle and the demo accounts are predictable. A no-op in production.
+    try:
+        urllib.request.urlopen(BASE + "/preview/seed?reset=1", timeout=10).read()
+    except Exception:
+        pass
+
     email = "zainab+" + STAMP + "@tailor.ng"
     password = "Thread-needle1"
 
@@ -79,6 +86,29 @@ def main():
     dev_id = data["devices"][0]["id"]
     st, dv = call("POST", "device", {"id": dev_id, "status": "live"}, token=token)
     step("owner publishes their first card", st == 200 and dv.get("ok"), (st, str(dv)[:120]))
+    st, dv = call("POST", "device", {"id": dev_id, "status": "paused"}, token=token)
+    step("owner can pause it again", st == 200 and dv["data"]["status"] == "paused", (st, dv.get("data", {}).get("status")))
+    st, dv = call("POST", "device", {"id": dev_id, "status": "live"}, token=token)
+
+    st, r = call("POST", "device", {"id": "card-does-not-exist", "status": "live"}, token=token)
+    step("you cannot touch a card you do not own", st == 404, (st, r.get("error")))
+
+    # ---------- email confirmation ----------
+    st, me = call("GET", "auth/me", token=token)
+    step("a new account starts unverified", st == 200 and me["user"]["emailVerified"] is False, (st, me))
+    st, r = call("POST", "auth/resend", token=token)
+    step("resend is accepted", st == 200 and r.get("ok"), (st, r))
+    st, r = call("POST", "auth/verify", {"token": "0" * 64})
+    step("a bad verification token is refused", st == 422, (st, r.get("error")))
+
+    # ---------- services ----------
+    st, p = call("POST", "page", {"services": [
+        {"n": "Bridal alterations", "p": "From \u20a625,000"},
+        {"n": "Agbada tailoring", "p": ""},
+    ]}, token=token)
+    step("services save with the page", st == 200 and p.get("ok"), (st, str(p)[:120]))
+    st, pub = call("GET", "page?slug=" + slug)
+    step("services reach the public page", [x["n"] for x in pub["data"]["services"]] == ["Bridal alterations", "Agbada tailoring"], pub["data"]["services"])
 
     # ---------- validation ----------
     st, _ = call("POST", "auth/register", {"name": "Copy Cat", "email": email, "phone": "08099887766", "password": password})
@@ -87,6 +117,12 @@ def main():
     step("all-letter password refused", st == 422, (st, r.get("error")))
     st, r = call("POST", "auth/login", {"email": email, "password": "wrong-one-1"})
     step("wrong password refused", st == 401, (st, r.get("error")))
+
+    # ---------- session hardening ----------
+    st, r = call("GET", "dashboard")
+    step("the dashboard needs a token", st == 401, (st, r.get("error")))
+    st, r = call("GET", "admin/summary")
+    step("the admin summary needs a token", st == 401, (st, r.get("error")))
 
     # ---------- admin ----------
     st, a = call("POST", "auth/login", {"email": "admin@pixelstudios.test", "password": "Admin-pass1"})
@@ -113,7 +149,10 @@ def main():
     step("admin can reactivate", r["user"]["status"] == "active", r["user"]["status"])
 
     st, r = call("POST", "auth/login", {"email": email, "password": password})
-    token = r["token"]
+    if st == 200:
+        token = r["token"]
+    else:
+        step("the account signs in again after reactivation", False, (st, r))
     st, r = call("GET", "admin/users", token=token)
     step("customers are refused the admin list", st == 403, st)
     st, r = call("POST", "admin/user", {"id": uid, "action": "delete"}, token=token)

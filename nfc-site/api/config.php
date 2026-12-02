@@ -27,6 +27,9 @@ define('TOKEN_TTL', 2592000);
 /** Password-reset links live this long (seconds). One hour. */
 define('RESET_TTL', 3600);
 
+/** Email-confirmation links live this long (seconds). Three days. */
+define('VERIFY_TTL', 259200);
+
 /** From address for reset emails. Use a mailbox on your own domain. */
 define('MAIL_FROM', 'hello@pixelstudios.ng');
 define('BRAND_NAME', 'Pixel Studios');

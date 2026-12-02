@@ -79,6 +79,21 @@ function auth_migrate(): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
 
+    /* Single-use email-confirmation tokens. */
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS email_verifications (
+          id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+          user_id INT UNSIGNED NOT NULL,
+          token_hash CHAR(64) NOT NULL,
+          expires_at DATETIME NOT NULL,
+          used_at DATETIME NULL DEFAULT NULL,
+          created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY uq_verify_hash (token_hash),
+          KEY idx_verify_user (user_id),
+          CONSTRAINT fk_verify_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+
     /* Single-use password reset tokens. Only the hash is stored. */
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS password_resets (
@@ -101,6 +116,7 @@ function auth_config(): array
     /* Override any of these before including this file if you prefer. */
     return [
         'reset_ttl'      => defined('RESET_TTL') ? RESET_TTL : 3600,
+        'verify_ttl'     => defined('VERIFY_TTL') ? VERIFY_TTL : 259200,
         'min_password'   => 8,
         'migrate_key'    => defined('MIGRATE_KEY') ? MIGRATE_KEY : '',
         'from_email'     => defined('MAIL_FROM') ? MAIL_FROM : 'hello@pixelstudios.ng',
@@ -215,19 +231,36 @@ function auth_revoke_all(int $userId): void
  * Sends the reset link. cPanel's mail() works out of the box; swap this for
  * SMTP (PHPMailer) if deliverability matters to you.
  */
+function auth_send_mail(string $to, string $subject, string $body): bool
+{
+    $cfg = auth_config();
+    $headers = 'From: ' . $cfg['from_email'] . "\r\n" . 'Reply-To: ' . $cfg['from_email'] . "\r\n"
+        . 'Content-Type: text/plain; charset=UTF-8';
+    return @mail($to, $subject, $body, $headers);
+}
+
 function auth_send_reset_email(string $to, string $name, string $link): bool
 {
     $cfg = auth_config();
-    $subject = 'Reset your ' . $cfg['brand'] . ' password';
     $body = "Hi " . $name . ",\n\n"
         . "Someone asked to reset the password for your " . $cfg['brand'] . " account.\n"
         . "If that was you, open this link within the next hour:\n\n"
         . $link . "\n\n"
         . "If you did not ask for this, you can ignore this email — your password stays the same.\n\n"
         . $cfg['brand'];
-    $headers = 'From: ' . $cfg['from_email'] . "\r\n" . 'Reply-To: ' . $cfg['from_email'] . "\r\n"
-        . 'Content-Type: text/plain; charset=UTF-8';
-    return @mail($to, $subject, $body, $headers);
+    return auth_send_mail($to, 'Reset your ' . $cfg['brand'] . ' password', $body);
+}
+
+function auth_send_verify_email(string $to, string $name, string $link): bool
+{
+    $cfg = auth_config();
+    $body = "Hi " . $name . ",\n\n"
+        . "Welcome to " . $cfg['brand'] . ". One quick thing — confirm this is your email address:\n\n"
+        . $link . "\n\n"
+        . "The link works for three days. Until you confirm, your page and cards keep working "
+        . "normally; confirming just lets us reach you about orders and password resets.\n\n"
+        . $cfg['brand'];
+    return auth_send_mail($to, 'Confirm your ' . $cfg['brand'] . ' email', $body);
 }
 
 /* --------------------------------------------------------------- routes -- */
@@ -294,9 +327,18 @@ function auth_route_register(array $in): void
         $token = auth_issue_token($userId);
         $pdo->commit();
     } catch (Throwable $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('auth_route_register: ' . $e->getMessage());
         fail('We could not create the account. Please try again.', 500);
+    }
+
+    /* The account exists now. A mail or token hiccup must not undo that. */
+    try {
+        auth_send_verification($userId);
+    } catch (Throwable $e) {
+        error_log('auth_send_verification: ' . $e->getMessage());
     }
 
     $user = auth_row($userId);
@@ -448,7 +490,10 @@ function auth_route_reset(array $in): void
         auth_revoke_all((int)$reset['user_id']);
         db()->commit();
     } catch (Throwable $e) {
-        db()->rollBack();
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
+        error_log('auth_route_reset: ' . $e->getMessage());
         fail('We could not reset the password. Please try again.', 500);
     }
 
@@ -464,6 +509,83 @@ function auth_route_migrate(array $in): void
     }
     auth_migrate();
     ok(['message' => 'Auth schema is up to date.']);
+}
+
+/* ------------------------------------------------- email verification --- */
+/**
+ * Creates a fresh verification token and mails it. Safe to call repeatedly:
+ * older unused tokens for the account are cleared first.
+ */
+function auth_send_verification(int $userId): bool
+{
+    $cfg = auth_config();
+    $row = auth_row($userId);
+    if (!empty($row['email_verified_at'])) {
+        return true;                       // nothing to do
+    }
+
+    $token = auth_new_token();
+    $pdo = db();
+    $pdo->prepare('DELETE FROM email_verifications WHERE user_id = ? AND used_at IS NULL')->execute([$userId]);
+    $pdo->prepare('INSERT INTO email_verifications (user_id, token_hash, expires_at) VALUES (?, ?, ?)')
+        ->execute([$userId, auth_hash($token), gmdate('Y-m-d H:i:s', time() + $cfg['verify_ttl'])]);
+
+    $link = rtrim(PUBLIC_BASE, '/') . '/dashboard/verify.html?token=' . urlencode($token);
+    return auth_send_verify_email((string)$row['email'], (string)$row['name'], $link);
+}
+
+/**
+ * POST /api/auth/verify { token }
+ * Single use, expires after VERIFY_TTL. Returns the refreshed user so the
+ * dashboard can drop its "confirm your email" banner.
+ */
+function auth_route_verify(array $in): void
+{
+    auth_throttle('verify', 20, 600);
+    $token = (string)($in['token'] ?? '');
+    if ($token === '') {
+        fail('That verification link is missing its code.', 422);
+    }
+
+    $st = db()->prepare(
+        'SELECT id, user_id FROM email_verifications
+          WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() LIMIT 1'
+    );
+    $st->execute([auth_hash($token)]);
+    $row = $st->fetch();
+    if (!$row) {
+        fail('That link has expired. Sign in and tap “Resend” to get a new one.', 422);
+    }
+
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare('UPDATE users SET email_verified_at = NOW() WHERE id = ? AND email_verified_at IS NULL')
+            ->execute([(int)$row['user_id']]);
+        $pdo->prepare('UPDATE email_verifications SET used_at = NOW() WHERE id = ?')->execute([(int)$row['id']]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('auth_route_verify: ' . $e->getMessage());
+        fail('We could not confirm that address. Please try again.', 500);
+    }
+
+    ok(['user' => auth_public_user(auth_row((int)$row['user_id']))]);
+}
+
+/** POST /api/auth/resend — signed in, throttled; always answers the same way. */
+function auth_route_resend(): void
+{
+    auth_throttle('resend', 4, 600);
+    $user = require_user();
+    $row = auth_row((int)$user['id']);
+
+    if (empty($row['email_verified_at'])) {
+        auth_send_verification((int)$row['id']);
+    }
+    ok(['message' => 'If that address still needs confirming, a new link is on its way.']);
 }
 
 /* ---------------------------------------------------------------- admin -- */

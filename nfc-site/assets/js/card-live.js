@@ -49,6 +49,13 @@
     set(".identity .rank", p.rank);
     set(".identity .bio", p.bio);
 
+    /* Hide what this owner has not filled in yet, rather than showing the
+       template's placeholder text. */
+    [[".identity .rank", p.rank], [".identity .bio", p.bio]].forEach(function (pair) {
+      var n = $(pair[0]);
+      if (n && !pair[1]) n.style.display = "none";
+    });
+
     var avatar = $(".identity .avatar");
     if (avatar) avatar.innerHTML = esc(initials) + (avatar.querySelector(".verified") ? '<span class="verified">✓</span>' : "");
 
@@ -109,6 +116,10 @@
       if (SOCIAL[key]) link.href = SOCIAL[key];
       else link.style.display = "none";
     });
+    var soc = $(".identity .socials");
+    if (soc && !$$("a", soc).some(function (a) { return a.style.display !== "none"; })) {
+      soc.style.display = "none";
+    }
 
     /* ---------------- services ---------------- */
     var list = $(".sec .svc");
@@ -132,6 +143,10 @@
       });
       var title = $(".sec .sec-title span");
       if (title) title.textContent = p.services.length + (p.services.length === 1 ? " service" : " services");
+    } else if (host && $('#svcEmpty')) {
+      /* Nothing saved yet: drop the section instead of shipping a placeholder. */
+      var sec = $('#svcEmpty').closest('.sec');
+      if (sec) sec.style.display = 'none';
     }
 
     /* ---------------- "this page opened from …" note ---------------- */

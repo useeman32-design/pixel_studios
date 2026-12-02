@@ -16,4 +16,15 @@ if (!defined('PIXEL_PREVIEW')) {
     exit;
 }
 
+/* ?reset=1 wipes the local demo database so a test run starts clean. */
+if (($_GET['reset'] ?? '') === '1') {
+    $pdo = preview_db();
+    foreach (['auth_throttle', 'email_verifications', 'password_resets', 'auth_tokens',
+              'click_events', 'page_views', 'devices', 'services', 'menu_items',
+              'menu_categories', 'team_members', 'orders', 'pages', 'users'] as $table) {
+        $pdo->exec('DELETE FROM ' . $table);
+    }
+    $pdo->exec("DELETE FROM sqlite_sequence");
+}
+
 echo json_encode(preview_seed());

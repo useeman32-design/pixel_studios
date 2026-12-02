@@ -181,6 +181,7 @@ foreach (preg_split('/;\s*\n/', $schema) as $statement) {
 
 /* auth_migrate() adds the roles/status columns and the auth tables. */
 auth_migrate();
+exec_sql("CREATE TABLE IF NOT EXISTS email_verifications (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, token_hash TEXT, expires_at TEXT, used_at TEXT, created_at TEXT)");
 exec_sql("CREATE TABLE IF NOT EXISTS auth_throttle (id INTEGER PRIMARY KEY AUTOINCREMENT, bucket TEXT, ip TEXT, created_at INTEGER)");
 exec_sql("ALTER TABLE auth_throttle DROP COLUMN bucket");           /* recreated with the right shape below */
 exec_sql("DROP TABLE auth_throttle");
@@ -320,6 +321,25 @@ Assert::same(200, $status, 'the new password works');
 
 [$status] = call('auth_route_login', [['email' => 'amina@example.com', 'password' => 'another-pass7']]);
 Assert::same(401, $status, 'the previous password no longer works');
+
+/* ---------------------------------------------------- email verification -- */
+$unverified = (int)Api::$pdo->query("SELECT id FROM users WHERE email = 'amina@example.com'")->fetchColumn();
+$verRow = Api::$pdo->query('SELECT * FROM email_verifications ORDER BY id DESC LIMIT 1')->fetch();
+Assert::that($verRow !== false, 'registering sends an email-verification token');
+
+$raw = bin2hex(random_bytes(32));
+Api::$pdo->prepare('INSERT INTO email_verifications (user_id, token_hash, expires_at) VALUES (?, ?, ?)')
+    ->execute([$unverified, hash('sha256', $raw), gmdate('Y-m-d H:i:s', time() + 3600)]);
+
+[$status] = call('auth_route_verify', [['token' => 'nope']]);
+Assert::same(422, $status, 'an unknown verification token is rejected');
+
+[$status, $r] = call('auth_route_verify', [['token' => $raw]]);
+Assert::same(200, $status, 'a valid verification token confirms the address');
+Assert::same(true, $r['user']['emailVerified'], 'the returned user is marked verified');
+
+[$status] = call('auth_route_verify', [['token' => $raw]]);
+Assert::same(422, $status, 'verification tokens are single-use');
 
 /* ----------------------------------------------------------------- admin -- */
 [$status, $r] = call('auth_route_login', [['email' => 'amina@example.com', 'password' => 'reset-pass9']]);

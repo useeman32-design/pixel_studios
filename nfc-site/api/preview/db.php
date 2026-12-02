@@ -124,6 +124,14 @@ function preview_schema(PDO $pdo): void
             used_at DATETIME NULL DEFAULT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         )",
+        "CREATE TABLE email_verifications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            token_hash CHAR(64) NOT NULL UNIQUE,
+            expires_at DATETIME NOT NULL,
+            used_at DATETIME NULL DEFAULT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )",
         "CREATE TABLE auth_throttle (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             bucket VARCHAR(80) NOT NULL,
