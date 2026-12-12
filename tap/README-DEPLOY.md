@@ -1,3 +1,22 @@
+## Production domain
+
+The site is live at **https://pixelstudios.com.ng** (purchased September 2026).
+
+Set it in three places before uploading:
+
+1. `api/config.php` → `PUBLIC_BASE` (already `https://pixelstudios.com.ng`) — every
+   link inside an email and every card URL is built from it.
+2. `api/config.php` → `MAIL_FROM` and `ORDER_EMAIL` — must be mailboxes on the
+   domain, or cPanel will refuse to send and briefs will only reach the dashboard.
+3. The `<link rel="canonical">` and `og:` tags in `index.html` and
+   `profiles/*.html` (already pointing at the domain).
+
+The old `pixelstudios.com` and `app.pixelstudios.ng` references have been
+replaced throughout. If you add a page, give it a canonical URL on
+pixelstudios.com.ng — that is the domain that will rank.
+
+---
+
 ## LIVE PREVIEW (GitHub Pages)
 The static site is auto-published by scripts/deploy-web.sh on every app deploy:
 - Landing: https://useeman32-design.github.io/pixel_studios/tap/
@@ -19,12 +38,19 @@ nfc-site/
 │   ├── css/app.css            ← shared light design system
 │   ├── css/card.css           ← public business page
 │   ├── css/dashboard.css      ← management dashboard
+│   ├── css/store.css          ← sample room, brief, cart, checkout, success, auth modal
+│   ├── js/sample-art.js       ← every sample is a composed SVG layout with photo slots
+│   ├── js/store.js            ← sample room → brief → cart → checkout → order
+│   ├── js/auth-modal.js       ← header sign in / sign up, injected on any page
 │   ├── js/qr.js               ← real QR generator (verified scannable)
 │   ├── js/main.js             ← landing page animations & interactions
 │   ├── js/card.js             ← public page: vCard, share, analytics hooks
 │   ├── js/dashboard.js        ← the whole management interface
 │   ├── js/login.js            ← sign in / create account
 │   └── img/                   ← vector logos + card/tap imagery; animated service mockups are built in HTML/CSS
+├── profiles/
+│   ├── index.html             ← 200-concept profile library  →  /profiles
+│   └── discuss.html           ← "tell us how you want your profile"   →  /profiles/discuss
 ├── card/
 │   └── amina.html             ← the page a card tap opens  →  /card/amina
 ├── dashboard/

@@ -226,6 +226,155 @@
       return '<div><span>' + icon(entry[0]) + '</span><small>' + esc(entry[1]) + '</small><strong>' + esc(entry[2]) + '</strong></div>';
     }).join('') + '</div>';
   }
+  var profileHeroStyles = {
+    'property-finder':'property|cover','home-owner':'resident|dashboard','workplace':'workspace|editorial',
+    'blueprint':'blueprint|technical','landscape':'landscape|cover','project-log':'project|technical',
+    'moodboard':'moodboard|creative','materials':'trade|commerce','checklist':'checklist|technical',
+    'business-practice':'practice|editorial','ledger':'ledger|editorial','finance-ledger':'finance|editorial',
+    'data-ledger':'data|dashboard','document-desk':'operations|editorial','people-hub':'people|community',
+    'training':'training|learning','creative-portfolio':'portfolio|creative','photo-gallery':'gallery|creative',
+    'cinematic':'cinema|creative','social-wall':'social|creative','event-plan':'event|hospitality',
+    'editorial':'editorial|editorial','media-wall':'audio|creative','music-room':'studio|creative',
+    'digital-dashboard':'product|dashboard','mobile-device':'app|dashboard','creative-case':'case|creative',
+    'security-console':'security|dashboard','support-desk':'support|dashboard','care-path':'care|care',
+    'wellness-plan':'wellness|care','appointment':'appointment|care','restaurant-menu':'restaurant|hospitality',
+    'cafe-menu':'cafe|hospitality','bakery-shop':'bakery|hospitality','catering-plan':'catering|hospitality',
+    'hotel-booking':'stay|cover','retail-shop':'retail|commerce','atelier':'atelier|creative',
+    'education':'school|learning','course-grid':'course|learning','academic':'academic|editorial',
+    'community':'community|community','travel-planner':'travel|route','tracking':'tracking|route',
+    'garage':'garage|route','tour-route':'tour|route','farm-market':'market|technical',
+    'energy-system':'energy|technical','home-service':'home-service|technical','career-roadmap':'career|editorial'
+  };
+  function profileHeroConfig(profile) {
+    var pair = (profileHeroStyles[profile.family] || 'profile|editorial').split('|');
+    return { style:pair[0], group:pair[1] };
+  }
+  function profileHeroArt(profile, caption) {
+    return '<figure class="sample-profile-hero-art"><img src="' + esc(artPath(profile)) + '" alt="' + esc(profile.artAlt || ('Original sample artwork representing ' + profile.category)) + '" width="800" height="520" loading="eager" decoding="async" fetchpriority="high"><figcaption><span>ORIGINAL CONCEPT ART</span><span>' + esc(caption || profile.category) + '</span></figcaption></figure>';
+  }
+  function profileHeroCopy(profile) {
+    var tags = profile.services.slice(0,2).map(function (item) { return '<span>' + esc(item) + '</span>'; }).join('');
+    return '<div class="sample-hero-copy"><span class="sample-hero-kicker"><span class="sample-hero-kicker-mark" aria-hidden="true">' + icon(profile.mark || 'spark') + '</span><span>' + esc(profile.category.toUpperCase()) + ' / ' + esc(profile.city.toUpperCase()) + '</span></span><h1 id="profile-preview-heading">' + esc(profile.tagline) + '</h1><p>' + esc(profile.bio) + '</p><div class="sample-hero-actions">' + sampleButton(profile,profile.cta) + '</div><div class="sample-hero-tags" aria-label="Sample areas of focus">' + tags + '</div></div>';
+  }
+  function profileHeroRows(items, label) {
+    return '<div class="sample-hero-rows"><span class="sample-hero-rows-label">' + esc(label) + '</span>' + items.slice(0,3).map(function (item, index) {
+      return '<article><span class="sample-hero-row-index">0' + (index + 1) + '</span><strong>' + esc(item) + '</strong><span class="sample-hero-row-mark" aria-hidden="true">↗</span></article>';
+    }).join('') + '</div>';
+  }
+  function profileHeroMarkup(profile) {
+    var config = profileHeroConfig(profile), style = config.style, group = config.group;
+    var art = profileHeroArt(profile,profile.category + ' / fictional sample');
+    var copy = profileHeroCopy(profile), side = '', sideFirst = false;
+    if (group === 'cover') {
+      var coverIsStay = style === 'stay';
+      side = '<div class="sample-hero-cover-side"><div class="sample-hero-image-panel">' + art + '<span class="sample-hero-image-index">' + esc((coverIsStay ? 'STAY / ' : '') + profile.category.toUpperCase() + ' / ' + profile.city.toUpperCase()) + '</span></div><div class="sample-hero-bottomline"><div><span>' + (coverIsStay ? 'EXPLORE' : 'START HERE') + '</span><strong>' + esc(coverIsStay ? 'Room options' : profile.services[0]) + '</strong></div><div><span>' + (coverIsStay ? 'LOCATION' : 'SAMPLE LOCATION') + '</span><strong>' + esc(profile.city) + '</strong></div><span class="sample-hero-demo-stamp">FICTIONAL / DEMO</span></div></div>';
+      sideFirst = style === 'property';
+    } else if (group === 'dashboard') {
+      var dash = {
+        resident:['RESIDENT VIEW / SAMPLE','UPDATES / MAINTENANCE / CONTACT','Resident shortcuts','Information only · add current notices and access details.'],
+        data:['DATA STORY / SAMPLE','WORKFLOW / EXAMPLE OUTPUT','Sample data areas','Use approved, contextualised information; no results are implied.'],
+        product:['PRODUCT INTERFACE / DEMO','CAPABILITIES / PRODUCT NOTES','A useful place to start','Concept interface only · not a live product.'],
+        app:['MOBILE EXPERIENCE / SAMPLE','FEATURES / USER JOURNEY','Product areas','Replace with approved app screens and verified product details.'],
+        security:['ENGAGEMENT SCOPE / DEMO','CONFIDENTIALITY / PROCESS / CONTACT','Scope to discuss','Fictional interface · no certification or security status claimed.'],
+        support:['HELP DESK / SAMPLE','SUPPORT AREAS / REQUEST ROUTE','Choose a help topic','Replace with the real support link and response hours.']
+      }[style] || ['WORKSPACE / SAMPLE','OPTIONS / ACCESS / ENQUIRY','A useful place to start','Confirm current access, availability and service details.'];
+      if (style === 'app') {
+        side = '<aside class="sample-hero-dashboard sample-hero-dashboard--app"><div class="sample-hero-panel-top"><span>' + esc(dash[0]) + '</span><span>' + esc(profile.city.toUpperCase()) + '</span></div><div class="sample-hero-app-device"><div class="sample-hero-app-speaker" aria-hidden="true"></div>' + art + '<div class="sample-hero-app-caption"><span>FEATURES / SAMPLE</span><strong>' + esc(profile.services[0]) + '</strong></div></div>' + profileHeroRows(profile.services.slice(1),dash[2]) + '<small class="sample-hero-panel-note">' + esc(dash[3]) + '</small></aside>';
+      } else {
+        side = '<aside class="sample-hero-dashboard sample-hero-dashboard--' + style + '"><div class="sample-hero-panel-top"><span>' + esc(dash[0]) + '</span><span>' + esc(dash[1]) + '</span></div>' + art + profileHeroRows(profile.services,dash[2]) + '<small class="sample-hero-panel-note">' + esc(dash[3]) + '</small></aside>';
+      }
+    } else if (group === 'editorial') {
+      var editorialLabel = style === 'academic' ? 'ACADEMIC PROFILE / SAMPLE' : style === 'career' ? 'COACHING PROFILE / SAMPLE' : 'FICTIONAL PROFILE / ' + profile.city.toUpperCase();
+      side = '<aside class="sample-hero-editorial-side"><div class="sample-hero-role-card"><span>' + esc(editorialLabel) + '</span><strong>' + esc(profile.role) + '</strong><small>' + esc(profile.owner) + ' · Sample team profile</small></div>' + art + '<div class="sample-hero-editorial-foot"><span>' + (style === 'academic' ? 'RESEARCH / TEACHING' : style === 'career' ? 'NEXT STEP' : 'AREAS TO EXPLORE') + '</span><strong>' + esc(profile.highlights[0]) + '</strong></div></aside>';
+    } else if (group === 'technical') {
+      var techTitles = {
+        blueprint:['DRAWING / SAMPLE','DESIGN SCOPE'],landscape:['PLACE / SEASONAL NOTES','LANDSCAPE SERVICES'],project:['PROJECT / SAMPLE MILESTONE','PROJECT AREAS'],
+        checklist:['BEFORE A VISIT','SERVICE CHECKLIST'],market:['SEASONAL MARKET / SAMPLE','CURRENT PRODUCE AREAS'],energy:['SITE ASSESSMENT / SAMPLE','ASSESSMENT STAGES'],
+        'home-service':['BEFORE A VISIT','HOME SERVICE CHECKLIST']
+      }[style] || ['PROCESS / SAMPLE','SCOPE / SAMPLE'];
+      var techRows = style === 'project' || style === 'market' ? profile.highlights : profile.services;
+      var techArtClass = 'sample-hero-technical-art sample-hero-technical-art--' + style;
+      var techFoot = style === 'market' ? 'Confirm current crop, quantity and collection.' : style === 'energy' ? 'No savings, output or capacity is claimed.' : style === 'project' ? 'Add verified stages and current dates.' : style === 'checklist' || style === 'home-service' ? 'Confirm service area, safety scope and visit details.' : 'Illustrative scope only · add verified project details.';
+      side = '<aside class="sample-hero-technical-side sample-hero-technical-side--' + style + '"><div class="' + techArtClass + '">' + art + '<span class="sample-hero-coordinate">' + esc(techTitles[0] + ' / ' + profile.city.toUpperCase()) + '</span></div>' + profileHeroRows(techRows,techTitles[1]) + '<small class="sample-hero-panel-note">' + esc(techFoot) + '</small></aside>';
+      sideFirst = style === 'blueprint' || style === 'landscape' || style === 'market';
+    } else if (group === 'creative') {
+      var creativeLabel = style === 'cinema' ? 'FEATURE STILL / FICTIONAL SAMPLE' : style === 'gallery' ? 'SELECTED IMAGE / SAMPLE' : style === 'audio' || style === 'studio' ? 'STUDIO / FICTIONAL SAMPLE' : style === 'social' ? 'CONTENT FORMAT / SAMPLE' : 'SELECTED / FICTIONAL SAMPLE';
+      var creativeCaveat = style === 'cinema' ? 'Static still only · no autoplay video.' : style === 'audio' || style === 'studio' ? 'No audio autoplay · add approved samples and transcripts.' : 'Replace with approved work and image rights.';
+      side = '<div class="sample-hero-creative-stage sample-hero-creative-stage--' + style + '">' + art + '<div class="sample-hero-creative-caption"><span>' + esc(creativeLabel) + '</span><strong>' + esc(profile.highlights[0]) + '</strong><small>' + esc(creativeCaveat) + '</small></div><span class="sample-hero-creative-index" aria-hidden="true">01—03</span></div>';
+      sideFirst = style === 'cinema' || style === 'gallery' || style === 'portfolio' || style === 'atelier';
+    } else if (group === 'commerce') {
+      var commerceHeading = style === 'trade' ? 'TRADE CATALOGUE / SAMPLE' : 'CURATED / SAMPLE';
+      var commerceLabel = style === 'trade' ? 'Trade ranges' : 'Explore the range';
+      var commerceFoot = style === 'trade' ? 'Confirm specifications, stock and delivery.' : 'Add accurate product, fulfilment and return information.';
+      side = '<aside class="sample-hero-commerce sample-hero-commerce--' + style + '"><div class="sample-hero-commerce-visual">' + art + '<span>' + esc(commerceHeading) + '</span></div>' + profileHeroRows(profile.services,commerceLabel) + '<small class="sample-hero-panel-note">' + esc(commerceFoot) + '</small></aside>';
+      sideFirst = style === 'retail';
+    } else if (group === 'hospitality') {
+      var hospitality = style === 'event' ? ['EVENT PLAN / SAMPLE','RUN OF SHOW / ACCESS / ENQUIRY','Planning stages','Confirm date, venue, accessibility and service scope.']
+        : style === 'catering' ? ['CATERING / SAMPLE','GUEST COUNT / MENU STYLE / VENUE','Service formats','Confirm guest count, menu requirements and event details.']
+        : ['MENU / VISIT / SAMPLE','MENU / HOURS / ORDERING','From the sample menu','Check current menu, opening hours, ingredients and prices.'];
+      var hospitalityRows = style === 'event' || style === 'catering' ? profile.highlights : profile.services;
+      side = '<aside class="sample-hero-hospitality sample-hero-hospitality--' + style + '"><div class="sample-hero-hospitality-top"><span>' + esc(profile.brand.toUpperCase()) + '</span><span>' + esc(profile.city.toUpperCase()) + '</span></div>' + art + profileHeroRows(hospitalityRows,hospitality[2]) + '<div class="sample-hero-hospitality-foot"><span>' + esc(hospitality[0]) + '</span><strong>' + esc(hospitality[3]) + '</strong></div></aside>';
+      sideFirst = style === 'restaurant' || style === 'cafe' || style === 'bakery';
+    } else if (group === 'care') {
+      var care = style === 'wellness' ? ['SESSION / WHAT TO EXPECT','Session options','Check availability, access and professional scope directly.']
+        : style === 'appointment' ? ['SERVICE MENU / VISIT','Services to ask about','Confirm appointment options and access details directly.']
+        : ['CARE INFORMATION / VISIT','Care information','Check current availability, access and professional scope directly.'];
+      side = '<aside class="sample-hero-care-card sample-hero-care-card--' + style + '"><div class="sample-hero-care-top"><div class="sample-hero-care-icon" aria-hidden="true">' + icon(profile.mark || 'heart') + '</div><div><span class="sample-hero-care-label">' + esc(care[0]) + '</span><strong>' + esc(profile.city) + '</strong></div></div>' + art + '<p>' + esc(care[2]) + '</p>' + profileHeroRows(profile.services,care[1]) + '</aside>';
+      sideFirst = true;
+    } else if (group === 'learning') {
+      var learning = style === 'school' ? ['SCHOOL / ADMISSIONS','PROGRAMMES / FAMILY INFORMATION','Admissions and family details']
+        : style === 'course' ? ['COURSE CATALOGUE / SAMPLE','SUBJECTS / LEVEL / FORMAT','Topics and formats']
+        : ['WORKSHOP / LEARNING PATH','AUDIENCE / TOPIC / FORMAT','Workshop formats'];
+      side = '<aside class="sample-hero-learning-board sample-hero-learning-board--' + style + '"><div class="sample-hero-learning-title"><span>' + esc(learning[0]) + '</span><strong>' + esc(learning[2]) + '</strong></div>' + art + profileHeroRows(profile.services,learning[1]) + '<div class="sample-hero-learning-foot"><span>PROGRAMMES / NEXT STEP</span><strong>Details to confirm with the organisation.</strong></div></aside>';
+      sideFirst = true;
+    } else if (group === 'community') {
+      if (style === 'people') {
+        side = '<aside class="sample-hero-community-side sample-hero-community-side--people">' + art + '<div class="sample-hero-community-note"><span>TWO AUDIENCES / SAMPLE</span><strong>Clear routes for everyone.</strong><small>Fictional people-services concept</small></div><div class="sample-hero-two-routes"><article><span>01 / FOR ORGANISATIONS</span><strong>Build the team you need.</strong><small>' + esc(profile.services[0]) + '</small></article><article><span>02 / FOR PEOPLE</span><strong>Find a clearer next step.</strong><small>' + esc(profile.services[1]) + '</small></article></div></aside>';
+        sideFirst = true;
+      } else {
+        side = '<aside class="sample-hero-community-side">' + art + '<div class="sample-hero-community-note"><span>PEOPLE / PLACE / PURPOSE</span><strong>' + esc(profile.city) + '</strong><small>Fictional programme concept</small></div>' + profileHeroRows(profile.highlights,'Areas to explore') + '</aside>';
+      }
+    } else if (group === 'route') {
+      if (style === 'garage') {
+        side = '<aside class="sample-hero-route-card sample-hero-route-card--garage"><div class="sample-hero-route-top"><span>WORKSHOP / SAMPLE</span><span>' + esc(profile.city.toUpperCase()) + '</span></div>' + art + profileHeroRows(profile.services,'Workshop services') + '<div class="sample-hero-route-checklist"><span>BEFORE A VISIT</span><strong>Make · model · service question</strong></div><small class="sample-hero-route-caveat">Confirm availability, trade qualifications and service scope.</small></aside>';
+        sideFirst = true;
+      } else if (style === 'tracking') {
+        side = '<aside class="sample-hero-route-card sample-hero-route-card--tracking"><div class="sample-hero-route-top"><span>DELIVERY FLOW / SAMPLE</span><span>NO LIVE TRACKING</span></div>' + art + '<div class="sample-hero-tracking-steps">' + ['Request','Collection','In transit','Delivery'].map(function (item,index) { return '<span><b>0' + (index + 1) + '</b>' + item + '</span>'; }).join('') + '</div>' + profileHeroRows(profile.services,'Service options') + '<small class="sample-hero-route-caveat">Static example only · confirm coverage and current timing.</small></aside>';
+        sideFirst = true;
+      } else {
+        var routeHeading = style === 'tour' ? 'EXPERIENCE / ROUTE SAMPLE' : 'TRIP PLANNER / SAMPLE';
+        var routeFoot = style === 'tour' ? 'Confirm route, access, dates and group details.' : 'No bookings, visas or live availability are confirmed.';
+        side = '<aside class="sample-hero-route-card sample-hero-route-card--' + style + '"><div class="sample-hero-route-top"><span>' + routeHeading + '</span><span>' + esc(profile.city.toUpperCase()) + '</span></div>' + art + '<div class="sample-hero-route-line">' + profile.highlights.slice(0,3).map(function (item,index) { return '<div><b>0' + (index + 1) + '</b><span>' + esc(item) + '</span></div>'; }).join('') + '</div><small class="sample-hero-route-caveat">' + routeFoot + '</small></aside>';
+        sideFirst = true;
+      }
+    }
+    var content = sideFirst ? side + copy : copy + side;
+    return '<section class="sample-profile-hero sample-profile-hero--' + group + ' sample-profile-hero--' + style + '" data-hero-style="' + style + '" data-hero-family="' + safeToken(profile.family) + '" aria-labelledby="profile-preview-heading">' + content + '</section>';
+  }
+  function profileOverviewSupport(profile) {
+    var group = profileHeroConfig(profile).group;
+    var labels = {
+      cover:{eyebrow:'PLACE / OPTIONS / NEXT STEP',title:'A clear first look at the possibilities.',description:'Help visitors compare the basics, then make it easy to ask a useful question.',item:'EXPLORE'},
+      dashboard:{eyebrow:'PRODUCT / DELIVERY / SUPPORT',title:'Make the next step easy to understand.',description:'Turn capabilities into a quick orientation—not a wall of feature claims.',item:'WORKFLOW'},
+      editorial:{eyebrow:'PRACTICE / PEOPLE / PROCESS',title:'Put useful context before the conversation.',description:'Give visitors a calm overview of scope, expertise and how to make contact.',item:'AREA'},
+      technical:{eyebrow:'SCOPE / METHOD / DETAIL',title:'Make a complex service easier to navigate.',description:'Show the main work areas and leave room for verified technical information.',item:'SCOPE'},
+      creative:{eyebrow:'SELECTED WORK / APPROACH',title:'Lead with the point of view, then add context.',description:'Keep project stories, permissions and the creative process close to the work.',item:'STORY'},
+      commerce:{eyebrow:'RANGE / DETAILS / ORDERING',title:'Move from discovery to a confident enquiry.',description:'Make product categories and practical fulfilment details easy to find.',item:'RANGE'},
+      hospitality:{eyebrow:'MENU / VISIT / BOOKING',title:'Put the visit information within easy reach.',description:'Keep menus, hours, access and ordering routes simple to scan.',item:'VISIT'},
+      care:{eyebrow:'CARE / ACCESS / PREPARATION',title:'Answer the practical questions first.',description:'Help people understand services, access and what to check before making contact.',item:'INFORMATION'},
+      learning:{eyebrow:'PROGRAMMES / PEOPLE / ADMISSIONS',title:'Show a pathway into learning.',description:'Make programme choices and the next admissions or enquiry step visible.',item:'PATHWAY'},
+      community:{eyebrow:'PEOPLE / PROGRAMMES / PARTICIPATION',title:'Make it clear how people can take part.',description:'Explain programme areas and invite responsible, informed engagement.',item:'PROGRAMME'},
+      route:{eyebrow:'PLAN / COVERAGE / ARRIVAL',title:'Keep the moving parts in one place.',description:'Organise route, service and preparation information without implying live status.',item:'STEP'}
+    }[group];
+    var cards = profile.highlights.slice(0,3).map(function (item,index) {
+      return '<article><div class="sample-overview-card-top"><span>' + String(index + 1).padStart(2,'0') + '</span><small>' + labels.item + ' / SAMPLE</small></div><h3>' + esc(item) + '</h3><p>Illustrative information area · replace with approved, current details.</p></article>';
+    }).join('');
+    return '<section class="sample-profile-overview sample-profile-overview--' + group + '" aria-labelledby="sample-overview-title"><div class="sample-overview-heading"><div><span>' + esc(labels.eyebrow) + '</span><h2 id="sample-overview-title">' + esc(labels.title) + '</h2><p>' + esc(labels.description) + '</p></div><span class="sample-overview-count">' + String(profile.highlights.length).padStart(2,'0') + ' sample areas</span></div><div class="sample-overview-cards">' + cards + '</div>' + focusNote(profile) + '</section>';
+  }
+  function profileOverviewMarkup(profile) {
+    if (window.PSHeroV2 && window.PSHeroV2.has(profile)) return window.PSHeroV2.markup(profile);
+    return '<div class="sample-profile-overview-page">' + profileHeroMarkup(profile) + profileOverviewSupport(profile) + '</div>';
+  }
   function rendererMarkup(profile) {
     var meta = familyMeta(profile), family = profile.family, art = artFigure(profile, 'sample-art--hero', 'Fictional ' + profile.category.toLowerCase() + ' sample artwork');
     var lead = intro(profile, profile.category + ' · ' + profile.city);
@@ -386,14 +535,15 @@
     return '<div class="sample-secondary-page sample-team-page sample-team-page--' + safeToken(meta.renderer) + '"><div class="sample-team-head"><span class="sample-eyebrow">FICTIONAL PEOPLE / DEMO ONLY</span><h1 id="profile-preview-heading">People behind ' + esc(profile.brand) + '</h1><p>Names and roles are invented for this sample. Add real team details only with consent and after verification.</p></div><div class="sample-team-cards">' + people.map(function(person,i){return '<article><span class="sample-team-number">0'+(i+1)+'</span><span class="sample-team-avatar">'+esc(initials(person[0]))+'</span><div><strong>'+esc(person[0])+'</strong><small>'+esc(person[1])+(i===0?' · owner profile':'')+'</small></div><span class="sample-team-spark">' + icon('spark') + '</span></article>';}).join('') + '</div><div class="sample-team-note">' + icon('people') + '<p>' + (people.length === 1 ? 'This concept uses an owner introduction. Add collaborators only where it is useful and with their approval.' : 'All people, titles and work shown here are fictional. Confirm permission before publishing real staff details.') + '</p></div></div>';
   }
   function previewPageContent(profile, page) {
+    if (page !== 'overview' && window.PSHeroV2 && window.PSHeroV2.has(profile)) return window.PSHeroV2.secondary(profile, page);
     if (page === 'services') return renderServices(profile);
     if (page === 'sections') return renderSections(profile);
     if (page === 'team') return renderTeam(profile);
-    return rendererMarkup(profile);
+    return profileOverviewMarkup(profile);
   }
   function buildPreviewMarkup(profile, page) {
     var meta = familyMeta(profile), familyClass = safeToken(profile.family), pageNow = pageKeys.indexOf(page) >= 0 ? page : 'overview';
-    return '<div class="sample-site sample-layout--' + familyClass + '" data-family="' + familyClass + '" data-renderer="' + safeToken(meta.renderer) + '" data-palette="' + esc(profile.palette || 'teal') + '" data-motion="' + safeToken(meta.motion || 'reveal') + '" data-motion-enabled="' + (motionEnabled ? 'true':'false') + '" style="' + accentStyle(profile) + '">' +
+    return '<div class="sample-site sample-layout--' + familyClass + '" data-family="' + familyClass + '" data-renderer="' + safeToken(meta.renderer) + '" data-layout-redesign="' + (pageNow === 'overview' ? 'true' : 'false') + '" data-palette="' + esc(profile.palette || 'teal') + '" data-motion="' + safeToken(meta.motion || 'reveal') + '" data-motion-enabled="' + (motionEnabled ? 'true':'false') + '" style="' + accentStyle(profile) + '">' +
       '<div class="sample-fiction-banner"><span><b>FICTIONAL SAMPLE</b><span>Invented business, people and details · not a real client</span></span><span class="sample-fiction-mark">DEMO PAGE</span></div>' +
       '<header class="sample-site-header"><a class="sample-site-brand" href="#"><span class="sample-site-logo">' + icon(profile.mark) + '</span><span><strong>' + esc(profile.brand) + '</strong><small>' + esc(profile.category) + '</small></span></a><div class="sample-header-meta"><span>' + icon('pin') + esc(profile.city) + '</span><span class="sample-header-menu" aria-hidden="true">···</span></div></header>' +
       '<nav class="sample-site-tabs" role="tablist" aria-label="Fictional profile sample sections">' + pageTabsMarkup(profile,'sample-tab-') + '</nav>' +
@@ -482,8 +632,16 @@
     if (structure) structure.textContent = familyMeta(profile).label;
     var focus = $('#previewLayoutFocus');
     if (focus) focus.textContent = familyMeta(profile).focus;
-    var message = 'Hello Pixel Studios! I would like to discuss a business profile similar to the fictional ' + profile.brand + ' sample. Please confirm the current options, pricing and next steps.';
-    $('#previewDiscussLink').href = 'https://wa.me/2349031528732?text=' + encodeURIComponent(message);
+    /* "Discuss a similar profile" is the on-site brief, pre-armed with the
+       concept they were looking at — no WhatsApp detour required. */
+    var link = $('#previewDiscussLink');
+    if (link) {
+      link.href = 'discuss.html?concept=' + encodeURIComponent(profile.id) +
+        '&brand=' + encodeURIComponent(profile.brand) +
+        '&family=' + encodeURIComponent(familyMeta(profile).label || '');
+      link.target = '_self';
+      link.removeAttribute('rel');
+    }
     setAddress(profile);
     $('#previewPageTabs').innerHTML = pageTabsMarkup(profile,'sidebar-tab-');
     renderPreviewPage();

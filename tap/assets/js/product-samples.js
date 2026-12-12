@@ -1,4 +1,8 @@
-/* Pixel Studios · app-backed product sample screen + quote shortlist */
+/* Pixel Studios · the service catalogue
+ * Names, prices, sample directions and per-product options for all 27 services.
+ * The sample room and the cart (assets/js/store.js) read from here; nothing in
+ * this file touches the DOM except the small icons on the offer rows.
+ */
 (function () {
   'use strict';
 
@@ -204,189 +208,11 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.spark) + '</svg>';
   }
 
-  var iconSlots = document.querySelectorAll('.offer-icon[data-icon]');
-  for (var ii = 0; ii < iconSlots.length; ii++) iconSlots[ii].innerHTML = iconSvg(iconSlots[ii].getAttribute('data-icon'));
+  /* The catalogue is the single source of truth: the store reads it for names,
+     prices and sample directions; the offer rows read it for their icons. */
+  window.PixelStudiosCatalog = CATALOG;
+  window.PixelStudiosIcon = iconSvg;
 
-  var dialog = document.getElementById('productSampleDialog');
-  var titleEl = document.getElementById('productSampleTitle');
-  var descriptionEl = document.getElementById('productSampleDescription');
-  var studioEl = document.getElementById('productSampleStudio');
-  var priceEl = document.getElementById('productSamplePrice');
-  var gridEl = document.getElementById('productSampleGrid');
-  var optionsEl = document.getElementById('productSampleOptions');
-  var sampleIconEl = document.getElementById('productSampleIcon');
-  var addProjectBtn = document.getElementById('addProductToProject');
-  var feedbackEl = document.getElementById('productSampleFeedback');
-  var tray = document.getElementById('projectTray');
-  var trayCount = document.getElementById('projectTrayCount');
-  var trayLabel = document.getElementById('projectTrayLabel');
-  var traySend = document.getElementById('sendProjectItems');
-  var clearBtn = document.getElementById('clearProjectItems');
-  var currentId = null;
-  var lastOpener = null;
-  var STORE_KEY = 'ps_project_items_v1';
-
-  function readSelection() {
-    try {
-      var stored = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
-      return Array.isArray(stored) ? stored.filter(function (id) { return !!CATALOG[id]; }) : [];
-    } catch (e) { return []; }
-  }
-  var selected = readSelection();
-  function saveSelection() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(selected)); } catch (e) { /* shortlist still works for this page load */ }
-  }
-  function projectPayload() {
-    return selected.map(function (id) {
-      var product = CATALOG[id];
-      return { id:id, title:product.title, studio:product.studio, listedPrice:product.price };
-    });
-  }
-  function notifyProjectChange() {
-    var payload = projectPayload();
-    try { window.dispatchEvent(new CustomEvent('pixelstudios:projectchange', { detail:{ items:payload } })); } catch (e) { /* custom event is an optional integration */ }
-    var api = window.PixelStudiosAPI;
-    if (api && typeof api.onProjectBriefChange === 'function') {
-      try { api.onProjectBriefChange(payload); } catch (e) { /* backend integration must not block the demo shortlist */ }
-    }
-  }
-  function setSelection(id, shouldAdd) {
-    selected = selected.filter(function (entry) { return entry !== id; });
-    if (shouldAdd) selected.push(id);
-    saveSelection();
-    renderTray();
-    updateRowButtons();
-    updateModalAddButton();
-    notifyProjectChange();
-  }
-  function updateRowButtons() {
-    var buttons = document.querySelectorAll('[data-open-sample][data-item]');
-    for (var i = 0; i < buttons.length; i++) {
-      var isAdded = selected.indexOf(buttons[i].getAttribute('data-item')) !== -1;
-      buttons[i].setAttribute('aria-pressed', isAdded ? 'true' : 'false');
-      buttons[i].setAttribute('aria-label', isAdded ? 'View ' + CATALOG[buttons[i].getAttribute('data-item')].title + ' samples; already added to your project' : 'Add ' + CATALOG[buttons[i].getAttribute('data-item')].title + ' to a project and view samples');
-      var span = buttons[i].querySelector('span:last-child');
-      if (span) span.textContent = isAdded ? 'View' : 'Add';
-    }
-  }
-  function renderTray() {
-    if (!tray) return;
-    tray.hidden = selected.length === 0;
-    if (trayCount) trayCount.textContent = String(selected.length);
-    if (trayLabel) trayLabel.textContent = selected.length === 1 ? 'item in your project' : 'items in your project';
-    if (traySend) {
-      var names = selected.map(function (id) { return CATALOG[id].title; });
-      var message = 'Hello Pixel Studios! I would like to discuss these items for my project:\n\n' + names.map(function (name) { return '• ' + name; }).join('\n') + '\n\nPlease confirm options, quantity, exact pricing and timeline.';
-      traySend.href = 'https://wa.me/2349031528732?text=' + encodeURIComponent(message);
-    }
-  }
-  function updateModalAddButton() {
-    if (!addProjectBtn || !currentId) return;
-    var isAdded = selected.indexOf(currentId) !== -1;
-    addProjectBtn.setAttribute('aria-pressed', isAdded ? 'true' : 'false');
-    addProjectBtn.innerHTML = isAdded ? '<span aria-hidden="true">✓</span> Added to my project · Remove' : '<span aria-hidden="true">+</span> Add to my project';
-  }
-  function productArtwork(kind, index, product) {
-    var mark = iconSvg(product.icon);
-    var word = ['COMMON GROUND','STUDIO NORTH','GOOD THINGS'][index % 3];
-    var small = ['YOUR NEXT CHAPTER','MADE WITH INTENTION','A BETTER EVERYDAY'][index % 3];
-    var layouts = {
-      brand:'<div class="sample-art-object art-brand"><span class="art-brand-mark">' + mark + '</span><span class="art-brand-name">' + word.split(' ')[0] + '<i>' + word.split(' ').slice(1).join(' ') + '</i></span><small>IDENTITY SYSTEM</small></div>',
-      social:'<div class="sample-art-object art-social"><span class="art-social-top"><i>PS</i> SOCIAL / 01</span><strong>' + small.split(' ').slice(0,2).join('<br>') + '</strong><span>NEW SEASON · NOW LIVE</span></div>',
-      menu:'<div class="sample-art-object art-menu"><span>MENU <i>·</i> TODAY</span><b>Seasonal favourites</b><i>House bowl <em></em> Price</i><i>Fresh plate <em></em> Price</i><i>Something sweet <em></em> Price</i></div>',
-      poster:'<div class="sample-art-object art-poster"><span>MAKE ROOM FOR</span><b>GOOD<br>IDEAS.</b><i>CREATIVE WEEK / 2026</i></div>',
-      card:'<div class="sample-art-object art-card"><span class="art-card-mark">' + mark + '</span><b>' + word + '</b><small>BUSINESS · PROFILE</small><i>PIXEL STUDIOS / CONCEPT</i></div>',
-      nfc:'<div class="sample-art-object art-card art-nfc"><span class="art-card-mark">' + mark + '</span><b>' + word + '</b><small>TAP OR SCAN</small><span class="art-qr" aria-hidden="true"></span></div>',
-      profile:'<div class="sample-art-object art-profile"><span class="art-profile-top"><i>' + initialsFor(product.title) + '</i><b>YOUR BUSINESS<br><small>PROFILE PAGE</small></b>···</span><strong>' + small + '</strong><span>ABOUT&nbsp;&nbsp; SERVICES&nbsp;&nbsp; CONTACT</span><i class="art-profile-button">View profile&nbsp; →</i></div>',
-      web:'<div class="sample-art-object art-browser"><span class="art-browser-top"><i></i><i></i><i></i><small>yourbrand.com</small></span><span class="art-web-nav">BRAND NAME <i>MENU</i></span><b>' + small + '</b><small>WEBSITE / LANDING PAGE</small><span class="art-web-cta">Explore <i>→</i></span></div>',
-      shop:'<div class="sample-art-object art-shop"><span class="art-shop-top">THE EDIT <i>SHOP / NEW IN</i></span><span class="art-product-grid"><i><b></b><small>01</small></i><i><b></b><small>02</small></i><i><b></b><small>03</small></i></span><strong>Thoughtful goods, chosen for you.</strong></div>',
-      device:'<div class="sample-art-object art-phone"><span class="art-phone-island"></span><b>' + small + '</b><i>Discover</i><span class="art-phone-cards"><em></em><em></em></span><small>HOME&nbsp;&nbsp; EXPLORE&nbsp;&nbsp; ACCOUNT</small></div>',
-      dashboard:'<div class="sample-art-object art-dashboard"><span class="art-dashboard-top">WORKSPACE <i>•••</i></span><b>Overview</b><span class="art-stat-grid"><i><small>ACTIVITY</small><strong>24</strong></i><i><small>UPDATES</small><strong>08</strong></i></span><span class="art-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>',
-      apparel:'<div class="sample-art-object art-wear"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M37 13 51 7h18l14 6 23 14-12 18-12-7v54H38V38l-12 7-12-18z"/><path d="M49 9c1 10 21 10 22 0"/></svg><span class="art-wear-mark">' + mark + '</span></div>',
-      mug:'<div class="sample-art-object art-mug"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M19 25h65v48a14 14 0 0 1-14 14H33a14 14 0 0 1-14-14z"/><path d="M84 35h9a16 16 0 0 1 0 32h-9"/><path d="M34 14v7M52 14v7M69 14v7"/></svg><span class="art-mug-mark">' + mark + '</span></div>',
-      package:'<div class="sample-art-object art-box"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="m20 30 40-20 40 20v48L60 96 20 78z"/><path d="m20 30 40 21 40-21M60 51v45M40 20l40 21"/></svg><span class="art-box-mark">' + mark + '</span></div>',
-      stationery:'<div class="sample-art-object art-stationery"><span class="art-notebook art-notebook-back"></span><span class="art-notebook"><i>' + mark + '</i><b>NOTES<br>&amp; IDEAS</b><small>STUDIO EDITION</small></span></div>',
-      key:'<div class="sample-art-object art-key"><span class="art-key-ring"></span><span class="art-key-tag"><i>' + mark + '</i><b>WELCOME</b><small>YOUR BRAND</small></span></div>',
-      label:'<div class="sample-art-object art-label"><span class="art-label-shape"><i>' + mark + '</i><b>MADE WITH<br>CARE</b><small>BRAND LABEL</small></span><span class="art-label-small">CUSTOM<br>FINISH</span></div>',
-      invitation:'<div class="sample-art-object art-invitation"><span>YOU ARE INVITED</span><b>AN EVENING<br>TO REMEMBER</b><i>FRIDAY · 7 PM</i><small>PLEASE JOIN US</small></div>',
-      badge:'<div class="sample-art-object art-badge"><span class="art-badge-disc"><i>' + mark + '</i><b>YOUR<br>TEAM</b></span><small>MADE TO WEAR</small></div>',
-      banner:'<div class="sample-art-object art-banner"><span class="art-banner-pole"></span><span class="art-banner-face"><i>' + mark + '</i><b>' + small.split(' ').slice(0,2).join('<br>') + '</b><small>WELCOME / CONNECT</small></span><span class="art-banner-base"></span></div>'
-    };
-    return '<div class="sample-art-visual" aria-hidden="true">' + (layouts[kind] || layouts.brand) + '</div>';
-  }
-  function initialsFor(text) {
-    var pieces = String(text || '').split(/\s+/).filter(Boolean), result = '';
-    for (var i = 0; i < pieces.length && result.length < 2; i++) result += pieces[i].charAt(0).toUpperCase();
-    return result || 'PS';
-  }
-  function renderProductSamples(product) {
-    titleEl.textContent = product.title;
-    descriptionEl.textContent = product.description;
-    studioEl.textContent = product.studio;
-    priceEl.textContent = product.price;
-    sampleIconEl.innerHTML = iconSvg(product.icon);
-    optionsEl.innerHTML = product.options.map(function (option) { return '<span>' + escapeHtml(option) + '</span>'; }).join('');
-    gridEl.innerHTML = product.samples.map(function (sample, index) {
-      var name = sample[0], detail = sample[1], kind = sample[2];
-      var color = ['#00bfb8','#d6b27a','#7894dc'][index % 3];
-      return '<article class="product-sample-card"><div class="product-sample-art" data-kind="' + escapeHtml(kind) + '" data-product="' + escapeHtml(product.kind) + '" style="--sample-accent:' + color + '">' +
-        '<div class="sample-art-top"><span>PIXEL STUDIOS / CONCEPT</span><span>0' + (index + 1) + '</span></div>' + productArtwork(product.kind, index, product) +
-        '<div class="sample-art-mark">' + iconSvg(product.icon) + '</div>' +
-        '<div class="sample-art-copy"><strong>' + escapeHtml(name) + '</strong><span>' + escapeHtml(detail) + '</span></div>' +
-        '<div class="sample-art-bottom"><span>' + escapeHtml(product.title.toUpperCase()) + '</span><span>DESIGN DIRECTION</span></div></div>' +
-        '<div class="product-sample-card-body"><span>Direction 0' + (index + 1) + '</span><h4>' + escapeHtml(name) + '</h4><p>' + escapeHtml(detail) + '</p></div></article>';
-    }).join('');
-  }
-  function openSample(id, opener) {
-    var product = CATALOG[id];
-    if (!product || !dialog) return;
-    currentId = id;
-    lastOpener = opener || document.activeElement;
-    if (feedbackEl) feedbackEl.textContent = '';
-    renderProductSamples(product);
-    updateModalAddButton();
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', 'open');
-    var back = dialog.querySelector('[data-close-product-sample]');
-    if (back) window.setTimeout(function () { back.focus(); }, 0);
-  }
-  function closeSample() {
-    if (!dialog) return;
-    if (typeof dialog.close === 'function' && dialog.open) dialog.close();
-    else dialog.removeAttribute('open');
-  }
-
-  document.addEventListener('click', function (e) {
-    var openButton = e.target && e.target.closest ? e.target.closest('[data-open-sample][data-item]') : null;
-    if (openButton) {
-      e.preventDefault();
-      openSample(openButton.getAttribute('data-item'), openButton);
-      return;
-    }
-    var closeButton = e.target && e.target.closest ? e.target.closest('[data-close-product-sample]') : null;
-    if (closeButton) { e.preventDefault(); closeSample(); return; }
-    if (e.target === dialog) { closeSample(); return; }
-  });
-  if (dialog) {
-    dialog.addEventListener('close', function () {
-      if (lastOpener && document.contains(lastOpener)) lastOpener.focus();
-      lastOpener = null;
-    });
-  }
-  if (addProjectBtn) addProjectBtn.addEventListener('click', function () {
-    if (!currentId) return;
-    var added = selected.indexOf(currentId) === -1;
-    setSelection(currentId, added);
-    if (feedbackEl) feedbackEl.textContent = added ? CATALOG[currentId].title + ' added to your project brief.' : CATALOG[currentId].title + ' removed from your project brief.';
-  });
-  if (clearBtn) clearBtn.addEventListener('click', function () {
-    selected = [];
-    saveSelection();
-    renderTray();
-    updateRowButtons();
-    updateModalAddButton();
-    notifyProjectChange();
-  });
-  updateRowButtons();
-  renderTray();
+  var slots = document.querySelectorAll('.offer-icon[data-icon]');
+  for (var i = 0; i < slots.length; i++) slots[i].innerHTML = iconSvg(slots[i].getAttribute('data-icon'));
 })();

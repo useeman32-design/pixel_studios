@@ -60,6 +60,15 @@
     .foot-note a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--brand); text-underline-offset: 3px; }
     .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 16px; color: var(--ink-3); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; }
     .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
+    .ok-note {
+      display: none; gap: 10px; align-items: flex-start;
+      padding: 12px 14px; border-radius: var(--r-sm);
+      background: rgba(0, 179, 171, .12); border: 1px solid rgba(0, 179, 171, .4);
+      color: #00655f; font-size: 12.5px; line-height: 1.5; margin-bottom: 16px;
+    }
+    [data-theme="dark"] .ok-note { color: #7fe8e2; }
+    .ok-note.show { display: flex; }
+    .ok-note svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; }
     .demo-note {
       display: flex; gap: 10px; align-items: flex-start;
       padding: 12px 14px; border-radius: var(--r-sm);
@@ -90,7 +99,12 @@
 
       <div class="demo-note" id="demoNote">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        <span>Demo mode — no API connected yet, so any email and password will open the dashboard.</span>
+        <span>Demo mode — the API isn't connected here, so any email and password opens the dashboard.</span>
+      </div>
+
+      <div class="ok-note" id="okNote">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+        <span id="okText"></span>
       </div>
 
       <div class="err" id="err">
@@ -111,6 +125,11 @@
           <label for="a-phone">Phone number</label>
           <input class="input" id="a-phone" placeholder="+234 903 152 8732" autocomplete="tel" />
         </div>
+        <div class="field" id="businessField" style="display:none;">
+          <label for="a-business">Business name <span class="muted" style="font-weight:400;">(optional)</span></label>
+          <input class="input" id="a-business" placeholder="Aurelia Homes" autocomplete="organization" />
+          <div class="hint">We use it to create your page address — you can change it later.</div>
+        </div>
         <div class="field">
           <label for="a-pass">Password</label>
           <div class="pass-wrap">
@@ -119,7 +138,10 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
-          <div class="hint" id="passHint" style="display:none;">At least 8 characters.</div>
+          <div class="hint" id="passHint" style="display:none;">At least 8 characters, with a number or symbol.</div>
+          <div id="forgotWrap" style="text-align:right;margin-top:8px;">
+            <a href="#" id="forgotBtn" style="font-size:12.5px;font-weight:600;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--hairline-2);text-underline-offset:3px;">Forgot password?</a>
+          </div>
         </div>
         <div class="field" id="stateField" style="display:none;">
           <label for="a-state">State</label>
@@ -145,7 +167,7 @@
       </p>
     </div>
 
-    <p class="legal">© <span id="year"></span> Pixel Studios · <a href="../index.html">pixelstudios.com</a></p>
+    <p class="legal">© <span id="year"></span> Pixel Studios · <a href="../index.html">pixelstudios.com.ng</a></p>
   </div>
 
   <script src="../assets/js/theme.js?v=2.0"></script>

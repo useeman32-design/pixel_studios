@@ -289,3 +289,89 @@ body { background: var(--bg-outer); }
   .page { border-radius: 30px; overflow: hidden; min-height: auto; border: 1px solid var(--hairline); }
   .savebar { position: static; background: transparent; border-top: 0; padding-bottom: 22px; }
 }
+
+/* ============================================================
+   POLISH PASS · the page a card opens
+   ------------------------------------------------------------
+   The card page is the first thing someone sees after a tap, so it
+   carries the same standard as the printed card: one accent, generous
+   margins, a legible type scale, and real image areas.
+   ============================================================ */
+
+.page { max-width: 520px; margin: 0 auto; }
+
+/* Cover: a slower, deeper gradient so the photo reads as a photograph and
+   the chips on top stay legible. */
+.cover {
+  min-height: 224px;
+  border-bottom-left-radius: 26px;
+  border-bottom-right-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 22px 50px -28px rgba(0, 0, 0, .65);
+}
+.cover::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 13, .34), rgba(6, 12, 13, .06) 38%, rgba(6, 12, 13, .55));
+  pointer-events: none;
+}
+.cover-photo { object-fit: cover; filter: saturate(.92) contrast(1.04); }
+.topbar { position: relative; z-index: 2; }
+.url-chip {
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(9, 15, 16, .55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 10.5px;
+  letter-spacing: .02em;
+}
+
+/* Identity block: the avatar overlaps the cover by design, so the name sits
+   on a clean field with air around it. */
+.identity { margin-top: -62px; padding: 0 24px; }
+.avatar-ring { padding: 5px; box-shadow: 0 10px 26px -14px rgba(0, 0, 0, .6); }
+.avatar { border-radius: inherit; }
+.name { font-size: 30px; line-height: 1.05; letter-spacing: -.045em; }
+.name-row { margin-top: 14px; gap: 8px; align-items: center; }
+.rank { margin-top: 6px; letter-spacing: .09em; font-size: 11px; }
+.business { margin-top: 8px; font-size: 13.5px; }
+.bio { margin-top: 16px; font-size: 14px; line-height: 1.68; max-width: 46ch; }
+
+/* Stat strip: three numbers, equal weight, hairline dividers instead of boxes. */
+.stat-strip {
+  margin-top: 22px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.stat-strip > div { padding: 13px 10px; }
+.stat-strip > div + div { border-left: 1px solid var(--hairline); }
+.stat-strip .v { font-size: 19px; letter-spacing: -.03em; }
+.stat-strip .l { font-size: 9.5px; letter-spacing: .08em; }
+
+/* Actions: the primary row should read as one clear set of choices. */
+.actions { margin-top: 20px; gap: 10px; }
+.act { border-radius: 15px; min-height: 62px; transition: transform .16s var(--ease, ease), border-color .18s, background .18s; }
+.act:hover { transform: translateY(-2px); border-color: var(--hairline-2); }
+.act .t1 { font-size: 13.5px; letter-spacing: -.015em; }
+.act .t2 { font-size: 11px; }
+
+/* Sections: consistent rhythm down the page. */
+.section-card, .svc-list, .hours { border-radius: 18px; }
+.sec-title { margin-bottom: 12px; }
+.sec-title span { letter-spacing: .09em; }
+.svc { border-radius: 12px; transition: background .18s; }
+.svc:hover { background: var(--surface-2); }
+.svc .n { font-size: 14px; letter-spacing: -.015em; }
+
+/* The "save contact" and footer blocks close the page with the same spacing. */
+.page > *:last-child { margin-bottom: 0; }
+
+@media (max-width: 520px) {
+  .page { max-width: none; }
+  .identity { padding: 0 18px; margin-top: -54px; }
+  .name { font-size: 26px; }
+  .cover { min-height: 196px; border-radius: 0 0 22px 22px; }
+}

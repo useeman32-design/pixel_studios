@@ -480,3 +480,22 @@ body { background: var(--bg); overflow-x: hidden; }
   .chart { height: 150px; gap: 4px; }
   .chart .x { font-size: 9px; }
 }
+
+/* ---------------- email confirmation banner ---------------- */
+.verify-bar {
+  display: flex; align-items: center; gap: 12px;
+  margin: 16px 26px 0; padding: 11px 14px;
+  border: 1px solid rgba(224, 160, 58, .45); background: rgba(224, 160, 58, .1);
+  border-radius: var(--r-sm); font-size: 13px; color: var(--ink-2);
+}
+.verify-bar[hidden] { display: none; }
+.verify-bar > svg { width: 17px; height: 17px; flex: 0 0 auto; color: #96631a; }
+.verify-bar span { flex: 1; line-height: 1.45; }
+.verify-bar .btn { flex: 0 0 auto; }
+.verify-bar .vb-x { font-size: 20px; line-height: 1; color: var(--ink-3); padding: 2px 6px; border-radius: 6px; }
+.verify-bar .vb-x:hover { background: var(--hover-bg); color: var(--ink); }
+[data-theme="dark"] .verify-bar > svg { color: #f0c078; }
+@media (max-width: 720px) {
+  .verify-bar { flex-wrap: wrap; margin-inline: 14px; }
+  .verify-bar span { flex-basis: 100%; }
+}

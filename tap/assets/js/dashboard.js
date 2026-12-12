@@ -54,12 +54,20 @@
      While false the dashboard runs on the demo data below, so you can
      show it to clients straight after uploading to cPanel.
      ============================================================ */
-  var REQUIRE_LOGIN = false;
+  var REQUIRE_LOGIN = true;
   var LOGIN_URL = "login.html";
+  var session = { token: null, user: null };
+
+  function readSession() {
+    try {
+      session.token = localStorage.getItem("ps_auth_token");
+      session.user = JSON.parse(localStorage.getItem("ps_auth_user") || "null");
+    } catch (e) { session.token = null; session.user = null; }
+  }
+
   if (REQUIRE_LOGIN) {
-    var saved = null;
-    try { saved = localStorage.getItem("ps_auth_token"); } catch (e) {}
-    if (!saved) {
+    readSession();
+    if (!session.token) {
       window.location.replace(LOGIN_URL + "?next=" + encodeURIComponent("index.html"));
     }
   }
@@ -68,7 +76,7 @@
      DATA  ← replace with your API response
      ============================================================ */
   var DASH = {
-    api: "",                                  // ← your API root
+    api: "../api",                            // same-site API root (api/index.php)
     owner: { name: "Amina Bello", first: "Amina", plan: "Premium Portfolio", initials: "AB" },
     pageUrl: "https://pixelstudios.com/card/amina",
     stats: { views: 1284, taps: 342, saves: 96, chats: 71 },
@@ -159,23 +167,169 @@
 
   /* ---------------- API plumbing (fill in DASH.api later) ---------------- */
   var Dash = {
+    /** GET /api/dashboard — the payload the renderers below expect. */
     load: function () {
       if (!DASH.api) return Promise.resolve(DASH);
-      return fetch(DASH.api.replace(/\/$/, "") + "/dashboard", { headers: { Authorization: "Bearer " + (localStorage.getItem("ps_auth_token") || "") } })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (d && d.ok !== false) { Object.assign(DASH, d.data || d); renderAll(); } return DASH; })
-        .catch(function () { return DASH; });
+
+      /* Keep the cached user fresh: role changes and email confirmation
+         happen elsewhere, and the banner depends on them. */
+      fetch(DASH.api.replace(/\/$/, "") + "/auth/me", {
+        headers: { Authorization: "Bearer " + (session.token || "") },
+        credentials: "same-origin"
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
+        if (me && me.user) {
+          session.user = me.user;
+          PixelAPI.saveSession(null, me.user);
+          renderVerifyBar();
+          if (me.user.role === "admin" || me.user.role === "staff") {
+            var a = $("#adminLink");
+            if (a) a.style.display = "";
+          }
+        }
+      }).catch(function () {});
+
+      return fetch(DASH.api.replace(/\/$/, "") + "/dashboard", {
+        headers: { Authorization: "Bearer " + (session.token || "") },
+        credentials: "same-origin"
+      })
+        .then(function (r) {
+          if (r.status === 401) { signOut(); return null; }
+          return r.json();
+        })
+        .then(function (d) {
+          if (!d) return DASH;
+          if (d.ok === false) { say(d.error || "Could not load your dashboard"); return DASH; }
+          applyPayload(d.data || d);
+          renderAll();
+          renderVerifyBar();
+          return DASH;
+        })
+        .catch(function () {
+          say("Working offline — showing the last loaded data");
+          return DASH;
+        });
     },
+
+    /** POST /api/<what> — page, device, team, menu, account, password … */
     save: function (what, body) {
       if (!DASH.api) return Promise.resolve({ ok: true, offline: true });
       return fetch(DASH.api.replace(/\/$/, "") + "/" + what, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (localStorage.getItem("ps_auth_token") || "") },
-        body: JSON.stringify(body)
-      }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: "Network error" }; });
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (session.token || "") },
+        credentials: "same-origin",
+        body: JSON.stringify(body || {})
+      })
+        .then(function (r) {
+          if (r.status === 401) { signOut(); }
+          return r.json();
+        })
+        .then(function (res) {
+          if (res && res.ok === false) say(res.error || "That didn't save");
+          return res;
+        })
+        .catch(function () { return { ok: false, error: "Network error" }; });
     }
   };
   window.Dash = Dash;
+
+  /** Fold the API payload into DASH and refresh the chrome around it. */
+  function applyPayload(data) {
+    ["owner", "pageUrl", "stats", "deltas", "series", "devices", "actions",
+     "activity", "page", "services", "weeks", "team", "orders", "menu"].forEach(function (k) {
+      if (data[k] !== undefined) DASH[k] = data[k];
+    });
+
+    /* A brand-new account has no analytics yet — keep the renderers safe. */
+    DASH.devices = DASH.devices || [];
+    DASH.actions = DASH.actions || [];
+    DASH.activity = DASH.activity || [];
+    DASH.weeks = DASH.weeks || [];
+    DASH.team = DASH.team || [];
+    DASH.orders = DASH.orders || [];
+    DASH.menu = DASH.menu || [];
+    DASH.services = DASH.services || [];
+    DASH.series = DASH.series || DASH.series;
+    DASH.page = DASH.page || {};
+    DASH.page.buttons = DASH.page.buttons || {};
+    if (data.account) DASH.account = data.account;
+    if (data.role) DASH.role = data.role;
+
+    var name = (DASH.owner && DASH.owner.name) || (DASH.account && DASH.account.name) || "";
+    var first = name.split(" ")[0] || "there";
+    DASH.owner.first = DASH.owner.first || first;
+    var ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join("");
+    DASH.owner.initials = DASH.owner.initials || ini || "PS";
+
+    var nm = $(".side-user .nm"), pl = $(".side-user .pl"), av = $(".side-user .av");
+    if (nm && name) nm.textContent = name;
+    if (pl && DASH.owner.plan) pl.textContent = DASH.owner.plan;
+    if (av && DASH.owner.initials) av.textContent = DASH.owner.initials;
+
+    var link = $("#pageLiveLink");
+    if (link && DASH.pageUrl) { link.href = DASH.pageUrl; link.textContent = String(DASH.pageUrl).replace(/^https?:\/\//, ""); }
+
+    /* The "open live page" buttons should open this owner's card, not the demo. */
+    var slug = (DASH.page && DASH.page.slug) || null;
+    ["#pageLiveBtn", "#pageLiveBtn2", "#pageLiveBtn3"].forEach(function (sel) {
+      var b = $(sel);
+      if (b && slug) b.href = "../card/" + encodeURIComponent(slug) + ".html";
+    });
+
+    var cnt = $("#devCount");
+    if (cnt) cnt.textContent = (DASH.devices || []).length;
+
+    if (DASH.role === "admin" || DASH.role === "staff") {
+      var adminLink = $("#adminLink");
+      if (adminLink) adminLink.style.display = "";
+    }
+  }
+
+  /* ---------------- email confirmation banner ---------------- */
+  var VERIFY_DISMISSED = "ps_verify_dismissed";
+
+  function renderVerifyBar() {
+    var bar = $("#verifyBar");
+    if (!bar) return;
+    var user = session.user || {};
+    var dismissed = false;
+    try { dismissed = localStorage.getItem(VERIFY_DISMISSED) === String(user.id || ""); } catch (e) {}
+    bar.hidden = user.emailVerified !== false || dismissed;
+  }
+
+  if ($("#verifyResend")) {
+    $("#verifyResend").addEventListener("click", function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      Dash.save("auth/resend", {}).then(function (res) {
+        btn.disabled = false;
+        btn.textContent = "Send the link again";
+        say(res && res.ok !== false
+          ? "Check your inbox — a new link is on its way"
+          : "We couldn't send that just now");
+      });
+    });
+  }
+  if ($("#verifyDismiss")) {
+    $("#verifyDismiss").addEventListener("click", function () {
+      $("#verifyBar").hidden = true;
+      try { localStorage.setItem(VERIFY_DISMISSED, String((session.user || {}).id || "")); } catch (e) {}
+    });
+  }
+
+  /** End the session on both sides and return to sign-in. */
+  function signOut() {
+    var done = function () {
+      try { localStorage.removeItem("ps_auth_token"); localStorage.removeItem("ps_auth_user"); } catch (e) {}
+      location.href = LOGIN_URL;
+    };
+    if (!DASH.api) { done(); return; }
+    fetch(DASH.api.replace(/\/$/, "") + "/auth/logout", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + (session.token || "") },
+      credentials: "same-origin"
+    }).then(done).catch(done);
+  }
 
   /* ---------------- toast ---------------- */
   var toast = $("#toast"), toastText = $("#toastText"), tt = null;
@@ -500,6 +654,43 @@
     if (bc) bc.textContent = (DASH.page.bio || "").length;
   }
 
+  /* ---------------- services editor ---------------- */
+  function renderServiceList() {
+    var host = $("#serviceList");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!DASH.services.length) {
+      host.appendChild(el("div", "", '<div style="font-size:13px;color:var(--ink-3);padding:10px 0;">No services yet — add your first one below.</div>'));
+      return;
+    }
+    DASH.services.forEach(function (sv, i) {
+      var row = el("div", "svc-edit");
+      row.style.cssText = "display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hairline);";
+      var name = document.createElement("input");
+      name.className = "input"; name.value = sv.n || ""; name.maxLength = 140;
+      name.setAttribute("aria-label", "Service name");
+      name.style.cssText = "flex:2;min-width:0;";
+      name.addEventListener("input", function () { DASH.services[i].n = name.value; renderPreview(); setDirty(true); });
+      var price = document.createElement("input");
+      price.className = "input"; price.value = sv.p || ""; price.maxLength = 60;
+      price.setAttribute("aria-label", "Service price");
+      price.style.cssText = "flex:1;min-width:0;max-width:150px;";
+      price.addEventListener("input", function () { DASH.services[i].p = price.value; renderPreview(); setDirty(true); });
+      var del = document.createElement("button");
+      del.className = "btn btn-ghost btn-sm";
+      del.type = "button";
+      del.setAttribute("aria-label", "Remove " + (sv.n || "service"));
+      del.innerHTML = "&times;";
+      del.style.cssText = "font-size:18px;line-height:1;padding:6px 10px;color:var(--ink-3);";
+      del.addEventListener("click", function () {
+        DASH.services.splice(i, 1);
+        renderServiceList(); renderPreview(); setDirty(true);
+      });
+      row.appendChild(name); row.appendChild(price); row.appendChild(del);
+      host.appendChild(row);
+    });
+  }
+
   function renderPreview() {
     var p = DASH.page;
     var name = ((p.firstName || "") + " " + (p.lastName || "")).trim() || "Your name";
@@ -734,11 +925,7 @@
         '<p style="font-size:13.5px;color:var(--ink-2);margin-bottom:18px;">Your pages and devices stay live — logging out only ends this session.</p>' +
         '<div class="row-2"><button class="btn btn-outline" data-close>Stay</button>' +
         '<button class="btn btn-danger" id="doLogout">Log out</button></div>';
-      $("#doLogout").addEventListener("click", function () {
-        try { localStorage.removeItem("ps_auth_token"); localStorage.removeItem("ps_auth_user"); } catch (e) {}
-        Dash.save("logout", {});
-        window.location.href = LOGIN_URL;
-      });
+      $("#doLogout").addEventListener("click", function () { signOut(); });
     }
 
     else if (kind === "pause-all") {
@@ -929,13 +1116,38 @@
       renderPreview(); setDirty(true);
     });
   });
+  if ($("#svc-add")) $("#svc-add").addEventListener("click", function () {
+    var n = $("#svc-name"), p = $("#svc-price");
+    var name = n.value.trim();
+    if (!name) { say("Give the service a name"); n.focus(); return; }
+    if (DASH.services.length >= 12) { say("Twelve services is the limit"); return; }
+    DASH.services.push({ n: name, p: p.value.trim() });
+    n.value = ""; p.value = "";
+    renderServiceList(); renderPreview(); setDirty(true);
+    n.focus();
+  });
+  ["#svc-name", "#svc-price"].forEach(function (sel) {
+    var inp = $(sel);
+    if (inp) inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); $("#svc-add").click(); }
+    });
+  });
+
   function savePage() {
     readForm();
-    Dash.save("page", DASH.page);
-    setDirty(false);
-    snapshot = JSON.stringify(DASH.page);
-    say("Page updated — changes are live");
-    if (navigator.vibrate) navigator.vibrate(8);
+    var st = $("#saveState");
+    if (st) st.textContent = "Saving…";
+    Dash.save("page", DASH.page).then(function (res) {
+      if (!res || res.ok === false) {
+        if (st) st.textContent = "Not saved — try again";
+        return;
+      }
+      setDirty(false);
+      snapshot = JSON.stringify(DASH.page);
+      if (st) st.textContent = "All changes saved";
+      say("Page updated — changes are live");
+      if (navigator.vibrate) navigator.vibrate(8);
+    });
   }
   ["#savePageBtn", "#savePageBtn2"].forEach(function (s) { if ($(s)) $(s).addEventListener("click", savePage); });
   if ($("#resetPageBtn")) $("#resetPageBtn").addEventListener("click", function () {
@@ -1023,16 +1235,24 @@
     say("Account saved");
   });
   if ($("#changePassBtn")) $("#changePassBtn").addEventListener("click", function () {
+    var cur = $("#s-pass-current") ? $("#s-pass-current").value : "";
     var a = $("#s-pass").value, b = $("#s-pass2").value;
+    if (!cur) { say("Enter your current password"); $("#s-pass-current").focus(); return; }
     if (a.length < 8) { say("Use at least 8 characters"); return; }
+    if (/^[a-z]+$/i.test(a)) { say("Add a number or symbol"); return; }
     if (a !== b) { say("Passwords don't match"); return; }
-    Dash.save("password", { password: a });
-    $("#s-pass").value = ""; $("#s-pass2").value = "";
-    say("Password updated");
+    Dash.save("auth/password", { current: cur, password: a }).then(function (res) {
+      if (!res || res.ok === false) return;            // save() already showed why
+      try { localStorage.setItem("ps_auth_token", res.token); } catch (e) {}
+      session.token = res.token;
+      $("#s-pass-current").value = ""; $("#s-pass").value = ""; $("#s-pass2").value = "";
+      say("Password updated — other devices signed out");
+    });
   });
   if ($("#revokeBtn")) $("#revokeBtn").addEventListener("click", function () {
-    Dash.save("sessions/revoke", {});
-    say("Other sessions signed out");
+    Dash.save("sessions/revoke", {}).then(function (res) {
+      if (res && res.ok !== false) say("Other sessions signed out");
+    });
   });
   if ($("#addMemberBtn")) $("#addMemberBtn").addEventListener("click", function () { openModal("add-member"); });
 
@@ -1052,6 +1272,7 @@
     renderActivity();
     renderActions();
     renderMenu();
+    renderServiceList();
     renderTeam();
     renderOrders();
     renderWeeks();

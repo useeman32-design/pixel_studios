@@ -15,8 +15,19 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* ---------------- the profile (later: fetched from your DB) ---------------- */
+  /* Which page is this? /card/<slug> (pretty URL), card/page.html?slug=<slug>,
+     or the bundled demo at card/amina.html. */
+  function currentSlug() {
+    var q = new URLSearchParams(location.search).get("slug");
+    if (q) return q.replace(/[^A-Za-z0-9_\-]/g, "");
+    var m = location.pathname.match(/\/card\/([A-Za-z0-9_\-]+)(?:\.html)?$/);
+    if (m && m[1] !== "page") return m[1];
+    return new URLSearchParams(location.search).get("slug") || "amina";
+  }
+  var SLUG = currentSlug();
+
   var PROFILE = {
-    slug: "amina",
+    slug: SLUG,
     fullName: "Amina Bello",
     firstName: "Amina",
     lastName: "Bello",
@@ -38,9 +49,12 @@
   };
   window.PIXEL_PROFILE = PROFILE;
 
+  /* A freshly created page has no demo data: everything below reads PROFILE,
+     and card-live.js overwrites it with the real record once /api/page answers. */
+
   /* ---------------- backend hooks ---------------- */
   var PixelAPI = {
-    base: "", // ← put your API root here, e.g. "https://pixelstudios.com/api"
+    base: "../api",          // same-site API root
 
     _send: function (path, body) {
       if (!this.base) return Promise.resolve(null);
@@ -49,6 +63,16 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       }).then(function (r) { return r.json(); }).catch(function () { return null; });
+    },
+
+    /** GET /api/page?slug=…  — the live business page, or null. */
+    page: function (slug) {
+      return fetch(this.base.replace(/\/$/, "") + "/page?slug=" + encodeURIComponent(slug), {
+        headers: { "Accept": "application/json" }
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return d && d.data ? d.data : null; })
+        .catch(function () { return null; });
     },
 
     /** Called once on load — counts a profile view. */
