@@ -18,8 +18,8 @@ define('DB_NAME', 'pixelst_nfc');
 define('DB_USER', 'pixelst_admin');
 define('DB_PASS', 'CHANGE_ME');
 
-/** Base URL of the public card pages, used to build device links. */
-define('PUBLIC_BASE', 'https://pixelstudios.com');
+/** Base URL of the public site and card pages, used to build every link. */
+define('PUBLIC_BASE', 'https://pixelstudios.com.ng');
 
 /** Bearer tokens live this long (seconds). 30 days. */
 define('TOKEN_TTL', 2592000);
@@ -31,8 +31,18 @@ define('RESET_TTL', 3600);
 define('VERIFY_TTL', 259200);
 
 /** From address for reset emails. Use a mailbox on your own domain. */
-define('MAIL_FROM', 'hello@pixelstudios.ng');
+define('MAIL_FROM', 'hello@pixelstudios.com.ng');
 define('BRAND_NAME', 'Pixel Studios');
+
+/**
+ * Where new briefs land. Every order placed on the landing page is emailed
+ * here as well as stored in the admin panel (Admin → Orders). A comma
+ * separates several addresses.
+ */
+define('ORDER_EMAIL', 'hello@pixelstudios.com.ng');
+
+/** The studio's WhatsApp number, in international form, digits only. */
+define('WHATSAPP_NUMBER', '2349031528732');
 
 /**
  * One-off schema key. Set a long random string, then call

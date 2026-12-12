@@ -362,3 +362,11 @@
 @media (prefers-reduced-motion:reduce) {
   .profile-library-page *, .profile-library-page *::before, .profile-library-page *::after { scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important; }
 }
+
+/* ---------------------------------------------- discuss-your-profile entry -- */
+.profile-hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 22px 0 4px; }
+.profile-hero-quiet {
+  border: 1px solid rgba(255, 255, 255, .16); background: transparent; color: inherit;
+  font-size: 14px; font-weight: 700; padding: 13px 20px;
+}
+.profile-hero-quiet:hover { border-color: var(--brand, #00bfb8); color: var(--brand, #00bfb8); }

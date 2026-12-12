@@ -36,6 +36,7 @@
 declare(strict_types=1);
 require __DIR__ . '/config.php';
 require __DIR__ . '/auth.php';
+require __DIR__ . '/orders.php';
 
 $route = trim((string)($_GET['route'] ?? ''), '/');
 $in    = body();
@@ -59,6 +60,18 @@ try {
         case 'admin/summary': admin_route_summary();
         case 'admin/users':   admin_route_users($_GET);
         case 'admin/user':    admin_route_user($in);
+
+        /* ------------------------------------------------- ORDERS ------- */
+        case 'order': {
+            if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+                order_route_lookup($_GET);
+            }
+            order_route_create($in);
+        }
+        case 'orders':        admin_route_orders($_GET);
+        case 'order-detail':  admin_route_order_detail($_GET);
+        case 'order-update':  admin_route_order_update($in);
+        case 'orders/export': admin_route_orders_export();
 
         /* ------------------------------------------------ PUBLIC -------- */
         case 'view': {

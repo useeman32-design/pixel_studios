@@ -229,14 +229,42 @@ function preview_schema(PDO $pdo): void
         )",
         "CREATE TABLE orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            user_id INTEGER NULL REFERENCES users(id) ON DELETE CASCADE,
             order_no VARCHAR(20) NOT NULL DEFAULT '',
             item VARCHAR(140) NOT NULL DEFAULT '',
             placed_on VARCHAR(40) NOT NULL DEFAULT '',
             total INTEGER NOT NULL DEFAULT 0,
             step INTEGER NOT NULL DEFAULT 0,
-            status VARCHAR(40) NOT NULL DEFAULT ''
+            status VARCHAR(40) NOT NULL DEFAULT '',
+            internal_notes TEXT
         )",
+        "CREATE TABLE order_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_id INTEGER NOT NULL,
+            name VARCHAR(120) NOT NULL DEFAULT '',
+            email VARCHAR(190) NOT NULL DEFAULT '',
+            phone VARCHAR(40) NOT NULL DEFAULT '',
+            business VARCHAR(140) NOT NULL DEFAULT '',
+            city VARCHAR(80) NOT NULL DEFAULT '',
+            note TEXT,
+            source VARCHAR(255) NOT NULL DEFAULT '',
+            ip VARCHAR(45) NOT NULL DEFAULT '',
+            user_agent VARCHAR(255) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL DEFAULT ''
+        )",
+        "CREATE TABLE order_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_id INTEGER NOT NULL,
+            service VARCHAR(60) NOT NULL DEFAULT '',
+            label VARCHAR(120) NOT NULL DEFAULT '',
+            sample VARCHAR(120) NOT NULL DEFAULT '',
+            custom INTEGER NOT NULL DEFAULT 0,
+            quantity VARCHAR(40) NOT NULL DEFAULT '',
+            notes TEXT,
+            answers TEXT
+        )",
+        "CREATE INDEX idx_order_requests ON order_requests (order_id)",
+        "CREATE INDEX idx_order_items ON order_items (order_id)",
         "CREATE INDEX idx_throttle ON auth_throttle (bucket, ip, created_at)",
     ];
 
@@ -312,6 +340,41 @@ function preview_seed(): array
         'INSERT INTO orders (user_id, order_no, item, placed_on, total, step, status) VALUES (?,?,?,?,?,?,?)'
     );
     $insertOrder->execute([$aminaId, 'PS-2863', 'Premium PVC card', '12 Mar 2026', 45000, 2, 'In production']);
+
+    /* Three briefs in different states, so Admin → Orders has a real queue. */
+    $insertOrder->execute([null, 'PS-2609-7K2M', '2 items', '18 Sep 2026', 0, 1, 'new']);
+    $briefId = (int)$pdo->lastInsertId();
+    $pdo->prepare(
+        'INSERT INTO order_requests (order_id, name, email, phone, business, city, note, source, ip, user_agent, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+    )->execute([$briefId, 'Chidi Okafor', 'chidi@okalegal.ng', '+234 803 111 2244', 'Okafor & Co.', 'Abuja',
+        'Launching a new practice in October — we need everything before then.', 'https://pixelstudios.com.ng/', '127.0.0.1', 'Preview seed', gmdate('Y-m-d H:i:s')]);
+    $insertItem = $pdo->prepare(
+        'INSERT INTO order_items (order_id, service, label, sample, custom, quantity, notes, answers) VALUES (?,?,?,?,?,?,?,?)'
+    );
+    $insertItem->execute([$briefId, 'logo-design', 'Logo Design', 'Wordmark', 0, '1 primary + 1 stacked',
+        'Must work on a brass nameplate.', json_encode(['brand' => 'Okafor & Co.', 'colours' => 'Deep green, ivory, brass'])]);
+    $insertItem->execute([$briefId, 'direct-smart-card', 'Direct Smart Card', 'Matte black, gold edge printing', 0, '3 cards',
+        'One per partner.', json_encode(['brand' => 'Okafor & Co.', 'profile' => 'Bilingual — English and Igbo'])]);
+    $insertOrder->execute([null, 'PS-2609-3QW8', '1 item', '17 Sep 2026', 0, 1, 'contacted']);
+    $briefId = (int)$pdo->lastInsertId();
+    $pdo->prepare(
+        'INSERT INTO order_requests (order_id, name, email, phone, business, city, note, source, ip, user_agent, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+    )->execute([$briefId, 'Halima Yusuf', 'halima@zariafibres.com', '+234 906 552 0187', 'Zaria Fibres', 'Kaduna',
+        '', 'https://pixelstudios.com.ng/', '127.0.0.1', 'Preview seed', gmdate('Y-m-d H:i:s')]);
+    $insertItem->execute([$briefId, 'brand-identity', 'Brand Identity', 'Custom direction', 1, 'Full identity',
+        'Adire-inspired pattern system across packaging and signage.',
+        json_encode(['brand' => 'Zaria Fibres', 'colours' => 'Indigo, terracotta, sand'])]);
+    $insertOrder->execute([null, 'PS-2609-9JX4', '1 item', '16 Sep 2026', 0, 1, 'quoted']);
+    $briefId = (int)$pdo->lastInsertId();
+    $pdo->prepare(
+        'INSERT INTO order_requests (order_id, name, email, phone, business, city, note, source, ip, user_agent, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+    )->execute([$briefId, 'Emeka Nwankwo', 'emeka@brewhaus.ng', '+234 812 330 9910', 'Brewhaus', 'Enugu',
+        'Please quote 500 cups and 200 stickers together.', 'https://pixelstudios.com.ng/', '127.0.0.1', 'Preview seed', gmdate('Y-m-d H:i:s')]);
+    $insertItem->execute([$briefId, 'custom-mugs', 'Custom Mugs', 'Custom direction', 1, '500 units',
+        'Two-colour wrap print.', json_encode(['brand' => 'Brewhaus', 'colours' => 'Cream and espresso'])]);
 
     $insertTeam = $pdo->prepare('INSERT INTO team_members (user_id, full_name, rank_title, device_type) VALUES (?,?,?,?)');
     $insertTeam->execute([$aminaId, 'Ifeoma Nwosu', 'Sales Lead', 'card']);

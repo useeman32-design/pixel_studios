@@ -21,7 +21,8 @@ if (($_GET['reset'] ?? '') === '1') {
     $pdo = preview_db();
     foreach (['auth_throttle', 'email_verifications', 'password_resets', 'auth_tokens',
               'click_events', 'page_views', 'devices', 'services', 'menu_items',
-              'menu_categories', 'team_members', 'orders', 'pages', 'users'] as $table) {
+              'menu_categories', 'team_members', 'order_items', 'order_requests',
+              'orders', 'pages', 'users'] as $table) {
         $pdo->exec('DELETE FROM ' . $table);
     }
     $pdo->exec("DELETE FROM sqlite_sequence");

@@ -46,3 +46,6 @@ example
 *.sqlite
 *.sqlite-*
 nfc-site/api/preview/*.sqlite
+
+# test-only dependencies (jsdom/playwright are dev tools, not shipped)
+package-lock.json

@@ -6,10 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pixel Studios — Design, Print, Smart Cards, Mobile &amp; Web</title>
   <meta name="description" content="Pixel Studios brings four studios together: graphic design and branding, print and merchandise, NFC Smart Cards with editable business profiles, and mobile &amp; web development. Explore services and starting prices in Naira." />
+  <link rel="canonical" href="https://pixelstudios.com.ng/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Pixel Studios" />
+  <meta property="og:title" content="Pixel Studios — Design, Print, Smart Cards, Mobile &amp; Web" />
+  <meta property="og:description" content="Four studios in one place: design and branding, print and merchandise, NFC Smart Cards with editable business profiles, and web and app development. Browse samples and send one brief." />
+  <meta property="og:url" content="https://pixelstudios.com.ng/" />
+  <meta property="og:image" content="https://pixelstudios.com.ng/assets/img/lockup-light.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0c1011" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css?v=2.3" />
+  <link rel="stylesheet" href="assets/css/store.css?v=1.0" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23101418'/><g fill='%2300BFB8'><rect x='38' y='12' width='24' height='24' rx='5'/><rect x='12' y='38' width='24' height='24' rx='5'/><rect x='38' y='64' width='24' height='24' rx='5'/><rect x='64' y='38' width='24' height='24' rx='5'/></g></svg>" />
 </head>
 <body>
@@ -27,7 +37,12 @@
       </nav>
       <div class="nav-cta">
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="true"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-        <a class="btn btn-ghost" href="dashboard/login.html">Sign in</a>
+        <button class="nav-cart" type="button" data-open-cart aria-label="Open your cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 12H7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+          <span>Cart</span><b id="cartCount" hidden>0</b>
+        </button>
+        <button class="btn btn-ghost nav-auth" type="button" data-auth-open="in">Sign in</button>
+        <button class="btn btn-ghost nav-auth nav-auth--up" type="button" data-auth-open="up">Sign up</button>
         <a class="btn btn-primary" href="https://wa.me/2349031528732?text=Hello%20Pixel%20Studios!%20I%27d%20like%20to%20start%20a%20project." target="_blank" rel="noopener">Start a project</a>
         <button class="nav-burger" id="burger" aria-label="Menu"><span></span></button>
       </div>
@@ -40,6 +55,9 @@
     <a href="#print">Print &amp; design</a>
     <a href="#pricing">Pricing</a>
     <a href="dashboard/login.html">Dashboard</a>
+    <button type="button" data-auth-open="in">Sign in</button>
+    <button type="button" data-auth-open="up">Create an account</button>
+    <button class="mm-cart" type="button" data-open-cart>Your cart <b id="cartCountMobile">0</b></button>
     <a class="btn btn-primary" href="https://wa.me/2349031528732?text=Hello%20Pixel%20Studios!%20I%27d%20like%20to%20start%20a%20project." target="_blank" rel="noopener">Start a project</a>
     <button class="theme-toggle mm-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="true"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>
@@ -148,7 +166,7 @@
             <div class="scr">
               <div class="scr-url">
                 <svg viewBox="0 0 24 24"><path d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 116 0v3H9z"/></svg>
-                pixelstudios.com/card/amina
+                pixelstudios.com.ng/card/amina
               </div>
 
               <div class="scr-page">
@@ -351,51 +369,51 @@
         <article id="studio-design" class="studio-card studio-design reveal">
           <header class="studio-heading"><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.1a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><path d="M7.5 10h.01M10 6.8h.01M15 7.3h.01" stroke-width="3"/></svg></span><span class="studio-kicker">STUDIO 01</span><h3>Design</h3><p>Logos, identity systems, social creative, flyer design and digital menus.</p></header>
           <ul class="offer-list">
-            <li data-item="logo-design" data-icon="spark" class="offer-item"><span class="offer-icon" data-icon="spark" aria-hidden="true"></span><span class="offer-copy"><strong>Logo Design</strong><small>3 concepts, revisions, file formats &amp; mini brand guide.</small></span><span class="offer-price">From ₦25,000</span><button class="offer-add" type="button" data-open-sample data-item="logo-design" aria-label="Add Logo Design to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="brand-identity" data-icon="brand" class="offer-item"><span class="offer-icon" data-icon="brand" aria-hidden="true"></span><span class="offer-copy"><strong>Brand Identity</strong><small>Logo suite, colour system, typography &amp; brand guidelines.</small></span><span class="offer-price">From ₦60,000</span><button class="offer-add" type="button" data-open-sample data-item="brand-identity" aria-label="Add Brand Identity to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="social-media-design" data-icon="social" class="offer-item"><span class="offer-icon" data-icon="social" aria-hidden="true"></span><span class="offer-copy"><strong>Social Media Design</strong><small>Feed, story and campaign designs for your platforms.</small></span><span class="offer-price">From ₦15,000</span><button class="offer-add" type="button" data-open-sample data-item="social-media-design" aria-label="Add Social Media Design to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="digital-menu" data-icon="menu" class="offer-item"><span class="offer-icon" data-icon="menu" aria-hidden="true"></span><span class="offer-copy"><strong>Digital Menu</strong><small>Scannable, editable restaurant menu page and QR options.</small></span><span class="offer-price">From ₦25,000</span><button class="offer-add" type="button" data-open-sample data-item="digital-menu" aria-label="Add Digital Menu to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="flyer-poster-design" data-icon="poster" class="offer-item"><span class="offer-icon" data-icon="poster" aria-hidden="true"></span><span class="offer-copy"><strong>Flyer &amp; Poster Design</strong><small>Single or double-sided, brochure and campaign layouts.</small></span><span class="offer-price">From ₦10,000</span><button class="offer-add" type="button" data-open-sample data-item="flyer-poster-design" aria-label="Add Flyer &amp; Poster Design to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
+            <li data-item="logo-design" data-icon="spark" class="offer-item"><span class="offer-icon" data-icon="spark" aria-hidden="true"></span><span class="offer-copy"><strong>Logo Design</strong><small>3 concepts, revisions, file formats &amp; mini brand guide.</small></span><span class="offer-price">From ₦25,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="logo-design" aria-label="View Logo Design samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="brand-identity" data-icon="brand" class="offer-item"><span class="offer-icon" data-icon="brand" aria-hidden="true"></span><span class="offer-copy"><strong>Brand Identity</strong><small>Logo suite, colour system, typography &amp; brand guidelines.</small></span><span class="offer-price">From ₦60,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="brand-identity" aria-label="View Brand Identity samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="social-media-design" data-icon="social" class="offer-item"><span class="offer-icon" data-icon="social" aria-hidden="true"></span><span class="offer-copy"><strong>Social Media Design</strong><small>Feed, story and campaign designs for your platforms.</small></span><span class="offer-price">From ₦15,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="social-media-design" aria-label="View Social Media Design samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="digital-menu" data-icon="menu" class="offer-item"><span class="offer-icon" data-icon="menu" aria-hidden="true"></span><span class="offer-copy"><strong>Digital Menu</strong><small>Scannable, editable restaurant menu page and QR options.</small></span><span class="offer-price">From ₦25,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="digital-menu" aria-label="View Digital Menu samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="flyer-poster-design" data-icon="poster" class="offer-item"><span class="offer-icon" data-icon="poster" aria-hidden="true"></span><span class="offer-copy"><strong>Flyer &amp; Poster Design</strong><small>Single or double-sided, brochure and campaign layouts.</small></span><span class="offer-price">From ₦10,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="flyer-poster-design" aria-label="View Flyer &amp; Poster Design samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
           </ul>
           <a class="studio-cta" href="https://wa.me/2349031528732?text=Hello%20Pixel%20Studios%21%20I%E2%80%99d%20like%20to%20discuss%20a%20design%20or%20branding%20project." target="_blank" rel="noopener">Talk to the Design team <span aria-hidden="true">↗</span></a>
         </article>
         <article id="studio-print" class="studio-card studio-print reveal">
           <header class="studio-heading"><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span><span class="studio-kicker">STUDIO 02</span><h3>Print</h3><p>A practical print catalogue: cards, campaign materials, stationery, merchandise, packaging and large format.</p></header>
           <ul class="offer-list offer-list-compact">
-            <li data-item="business-cards" data-icon="card" class="offer-item compact"><span class="offer-icon" data-icon="card" aria-hidden="true"></span><span class="offer-copy"><strong>Business Cards</strong><small>420gsm stock, double-sided; matte, gloss or textured.</small></span><span class="offer-price">₦15,000 / 100</span><button class="offer-add" type="button" data-open-sample data-item="business-cards" aria-label="Add Business Cards to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="flyers-posters" data-icon="poster" class="offer-item compact"><span class="offer-icon" data-icon="poster" aria-hidden="true"></span><span class="offer-copy"><strong>Flyers &amp; Posters</strong><small>Full-colour A5–A3 prints for campaigns and events.</small></span><span class="offer-price">From ₦20,000</span><button class="offer-add" type="button" data-open-sample data-item="flyers-posters" aria-label="Add Flyers &amp; Posters to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="stickers-labels" data-icon="sticker" class="offer-item compact"><span class="offer-icon" data-icon="sticker" aria-hidden="true"></span><span class="offer-copy"><strong>Stickers &amp; Labels</strong><small>Custom shapes, matte/gloss and waterproof vinyl options.</small></span><span class="offer-price">₦12,000 / 100</span><button class="offer-add" type="button" data-open-sample data-item="stickers-labels" aria-label="Add Stickers &amp; Labels to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="invitation-cards" data-icon="invite" class="offer-item compact"><span class="offer-icon" data-icon="invite" aria-hidden="true"></span><span class="offer-copy"><strong>Invitation Cards</strong><small>Textured stock, foil options and custom envelopes.</small></span><span class="offer-price">₦25,000 / 50</span><button class="offer-add" type="button" data-open-sample data-item="invitation-cards" aria-label="Add Invitation Cards to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="tshirts-merch" data-icon="shirt" class="offer-item compact"><span class="offer-icon" data-icon="shirt" aria-hidden="true"></span><span class="offer-copy"><strong>T-Shirts &amp; Merch</strong><small>Cotton-blend tees, DTF or sublimation; bulk rates.</small></span><span class="offer-price">From ₦8,000</span><button class="offer-add" type="button" data-open-sample data-item="tshirts-merch" aria-label="Add T-Shirts &amp; Merch to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="custom-mugs" data-icon="mug" class="offer-item compact"><span class="offer-icon" data-icon="mug" aria-hidden="true"></span><span class="offer-copy"><strong>Custom Mugs</strong><small>Premium ceramic with full-wrap, dishwasher-safe print.</small></span><span class="offer-price">From ₦5,500</span><button class="offer-add" type="button" data-open-sample data-item="custom-mugs" aria-label="Add Custom Mugs to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="packaging-boxes" data-icon="package" class="offer-item compact"><span class="offer-icon" data-icon="package" aria-hidden="true"></span><span class="offer-copy"><strong>Packaging &amp; Boxes</strong><small>Boxes, pouches, labels; structural + graphic design.</small></span><span class="offer-price">Custom quote</span><button class="offer-add" type="button" data-open-sample data-item="packaging-boxes" aria-label="Add Packaging &amp; Boxes to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="exercise-books" data-icon="book" class="offer-item compact"><span class="offer-icon" data-icon="book" aria-hidden="true"></span><span class="offer-copy"><strong>Exercise Books</strong><small>Branded covers, flexible page counts and bulk pricing.</small></span><span class="offer-price">From ₦45,000</span><button class="offer-add" type="button" data-open-sample data-item="exercise-books" aria-label="Add Exercise Books to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="memo-pads" data-icon="note" class="offer-item compact"><span class="offer-icon" data-icon="note" aria-hidden="true"></span><span class="offer-copy"><strong>Memo Pads</strong><small>A5/A6, 50 or 100 sheets; carbonless option available.</small></span><span class="offer-price">From ₦18,000</span><button class="offer-add" type="button" data-open-sample data-item="memo-pads" aria-label="Add Memo Pads to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="key-holders" data-icon="key" class="offer-item compact"><span class="offer-icon" data-icon="key" aria-hidden="true"></span><span class="offer-copy"><strong>Key Holders</strong><small>Card-style, hotel or estate formats; embossing options.</small></span><span class="offer-price">From ₦15,000</span><button class="offer-add" type="button" data-open-sample data-item="key-holders" aria-label="Add Key Holders to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="cloth-labels-tags" data-icon="tag" class="offer-item compact"><span class="offer-icon" data-icon="tag" aria-hidden="true"></span><span class="offer-copy"><strong>Cloth Labels &amp; Tags</strong><small>Woven labels, printed hang tags and care labels.</small></span><span class="offer-price">From ₦20,000</span><button class="offer-add" type="button" data-open-sample data-item="cloth-labels-tags" aria-label="Add Cloth Labels &amp; Tags to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="face-cap-printing" data-icon="cap" class="offer-item compact"><span class="offer-icon" data-icon="cap" aria-hidden="true"></span><span class="offer-copy"><strong>Face Cap Printing</strong><small>Embroidered or printed caps in custom colours.</small></span><span class="offer-price">From ₦12,000</span><button class="offer-add" type="button" data-open-sample data-item="face-cap-printing" aria-label="Add Face Cap Printing to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="badges" data-icon="badge" class="offer-item compact"><span class="offer-icon" data-icon="badge" aria-hidden="true"></span><span class="offer-copy"><strong>Badges</strong><small>Pin and button badges for teams, events and campaigns.</small></span><span class="offer-price">From ₦15,000</span><button class="offer-add" type="button" data-open-sample data-item="badges" aria-label="Add Badges to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="political-posters" data-icon="megaphone" class="offer-item compact"><span class="offer-icon" data-icon="megaphone" aria-hidden="true"></span><span class="offer-copy"><strong>Political Posters</strong><small>A2/A3, outdoor-grade ink and bulk pricing.</small></span><span class="offer-price">From ₦25,000</span><button class="offer-add" type="button" data-open-sample data-item="political-posters" aria-label="Add Political Posters to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="banners-large-format" data-icon="banner" class="offer-item compact"><span class="offer-icon" data-icon="banner" aria-hidden="true"></span><span class="offer-copy"><strong>Banners &amp; Large Format</strong><small>Flex banners and roll-ups in custom sizes.</small></span><span class="offer-price">From ₦30,000</span><button class="offer-add" type="button" data-open-sample data-item="banners-large-format" aria-label="Add Banners &amp; Large Format to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
+            <li data-item="business-cards" data-icon="card" class="offer-item compact"><span class="offer-icon" data-icon="card" aria-hidden="true"></span><span class="offer-copy"><strong>Business Cards</strong><small>420gsm stock, double-sided; matte, gloss or textured.</small></span><span class="offer-price">₦15,000 / 100</span><button class="offer-add offer-view" type="button" data-open-sample data-item="business-cards" aria-label="View Business Cards samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="flyers-posters" data-icon="poster" class="offer-item compact"><span class="offer-icon" data-icon="poster" aria-hidden="true"></span><span class="offer-copy"><strong>Flyers &amp; Posters</strong><small>Full-colour A5–A3 prints for campaigns and events.</small></span><span class="offer-price">From ₦20,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="flyers-posters" aria-label="View Flyers &amp; Posters samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="stickers-labels" data-icon="sticker" class="offer-item compact"><span class="offer-icon" data-icon="sticker" aria-hidden="true"></span><span class="offer-copy"><strong>Stickers &amp; Labels</strong><small>Custom shapes, matte/gloss and waterproof vinyl options.</small></span><span class="offer-price">₦12,000 / 100</span><button class="offer-add offer-view" type="button" data-open-sample data-item="stickers-labels" aria-label="View Stickers &amp; Labels samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="invitation-cards" data-icon="invite" class="offer-item compact"><span class="offer-icon" data-icon="invite" aria-hidden="true"></span><span class="offer-copy"><strong>Invitation Cards</strong><small>Textured stock, foil options and custom envelopes.</small></span><span class="offer-price">₦25,000 / 50</span><button class="offer-add offer-view" type="button" data-open-sample data-item="invitation-cards" aria-label="View Invitation Cards samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="tshirts-merch" data-icon="shirt" class="offer-item compact"><span class="offer-icon" data-icon="shirt" aria-hidden="true"></span><span class="offer-copy"><strong>T-Shirts &amp; Merch</strong><small>Cotton-blend tees, DTF or sublimation; bulk rates.</small></span><span class="offer-price">From ₦8,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="tshirts-merch" aria-label="View T-Shirts &amp; Merch samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="custom-mugs" data-icon="mug" class="offer-item compact"><span class="offer-icon" data-icon="mug" aria-hidden="true"></span><span class="offer-copy"><strong>Custom Mugs</strong><small>Premium ceramic with full-wrap, dishwasher-safe print.</small></span><span class="offer-price">From ₦5,500</span><button class="offer-add offer-view" type="button" data-open-sample data-item="custom-mugs" aria-label="View Custom Mugs samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="packaging-boxes" data-icon="package" class="offer-item compact"><span class="offer-icon" data-icon="package" aria-hidden="true"></span><span class="offer-copy"><strong>Packaging &amp; Boxes</strong><small>Boxes, pouches, labels; structural + graphic design.</small></span><span class="offer-price">Custom quote</span><button class="offer-add offer-view" type="button" data-open-sample data-item="packaging-boxes" aria-label="View Packaging &amp; Boxes samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="exercise-books" data-icon="book" class="offer-item compact"><span class="offer-icon" data-icon="book" aria-hidden="true"></span><span class="offer-copy"><strong>Exercise Books</strong><small>Branded covers, flexible page counts and bulk pricing.</small></span><span class="offer-price">From ₦45,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="exercise-books" aria-label="View Exercise Books samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="memo-pads" data-icon="note" class="offer-item compact"><span class="offer-icon" data-icon="note" aria-hidden="true"></span><span class="offer-copy"><strong>Memo Pads</strong><small>A5/A6, 50 or 100 sheets; carbonless option available.</small></span><span class="offer-price">From ₦18,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="memo-pads" aria-label="View Memo Pads samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="key-holders" data-icon="key" class="offer-item compact"><span class="offer-icon" data-icon="key" aria-hidden="true"></span><span class="offer-copy"><strong>Key Holders</strong><small>Card-style, hotel or estate formats; embossing options.</small></span><span class="offer-price">From ₦15,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="key-holders" aria-label="View Key Holders samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="cloth-labels-tags" data-icon="tag" class="offer-item compact"><span class="offer-icon" data-icon="tag" aria-hidden="true"></span><span class="offer-copy"><strong>Cloth Labels &amp; Tags</strong><small>Woven labels, printed hang tags and care labels.</small></span><span class="offer-price">From ₦20,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="cloth-labels-tags" aria-label="View Cloth Labels &amp; Tags samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="face-cap-printing" data-icon="cap" class="offer-item compact"><span class="offer-icon" data-icon="cap" aria-hidden="true"></span><span class="offer-copy"><strong>Face Cap Printing</strong><small>Embroidered or printed caps in custom colours.</small></span><span class="offer-price">From ₦12,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="face-cap-printing" aria-label="View Face Cap Printing samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="badges" data-icon="badge" class="offer-item compact"><span class="offer-icon" data-icon="badge" aria-hidden="true"></span><span class="offer-copy"><strong>Badges</strong><small>Pin and button badges for teams, events and campaigns.</small></span><span class="offer-price">From ₦15,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="badges" aria-label="View Badges samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="political-posters" data-icon="megaphone" class="offer-item compact"><span class="offer-icon" data-icon="megaphone" aria-hidden="true"></span><span class="offer-copy"><strong>Political Posters</strong><small>A2/A3, outdoor-grade ink and bulk pricing.</small></span><span class="offer-price">From ₦25,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="political-posters" aria-label="View Political Posters samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="banners-large-format" data-icon="banner" class="offer-item compact"><span class="offer-icon" data-icon="banner" aria-hidden="true"></span><span class="offer-copy"><strong>Banners &amp; Large Format</strong><small>Flex banners and roll-ups in custom sizes.</small></span><span class="offer-price">From ₦30,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="banners-large-format" aria-label="View Banners &amp; Large Format samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
           </ul>
           <a class="studio-cta" href="https://wa.me/2349031528732?text=Hello%20Pixel%20Studios%21%20I%E2%80%99d%20like%20to%20order%20a%20print%20product%20or%20get%20a%20print%20quote." target="_blank" rel="noopener">Talk to the Print team <span aria-hidden="true">↗</span></a>
         </article>
         <article id="studio-smart" class="studio-card studio-smart reveal">
           <header class="studio-heading"><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 4.2a10.8 10.8 0 0 1 0 15.6"/><path d="M10 7.5a6.2 6.2 0 0 1 0 9"/><path d="M13.5 10.6a1.9 1.9 0 0 1 0 2.8"/><circle cx="17.6" cy="12" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="studio-kicker">STUDIO 03</span><h3>Smart Cards</h3><p>Direct-link cards and Premium Portfolio Cards, with NFC tap and QR scan options.</p></header>
           <ul class="offer-list">
-            <li data-item="direct-smart-card" data-icon="nfc" class="offer-item"><span class="offer-icon" data-icon="nfc" aria-hidden="true"></span><span class="offer-copy"><strong>Direct Smart Card</strong><small>Tap or scan to open one link: WhatsApp, Instagram, website or another destination.</small></span><span class="offer-price">Cardstock ₦15,000 · PVC ₦25,000</span><button class="offer-add" type="button" data-open-sample data-item="direct-smart-card" aria-label="Add Direct Smart Card to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="premium-portfolio-card" data-icon="profile" class="offer-item"><span class="offer-icon" data-icon="profile" aria-hidden="true"></span><span class="offer-copy"><strong>Premium Portfolio Card</strong><small>Your own editable page with profile, services, gallery and order/contact buttons.</small></span><span class="offer-price">Cardstock ₦35,000 · PVC ₦45,000</span><button class="offer-add" type="button" data-open-sample data-item="premium-portfolio-card" aria-label="Add Premium Portfolio Card to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="digital-business-profile" data-icon="profile" class="offer-item"><span class="offer-icon" data-icon="profile" aria-hidden="true"></span><span class="offer-copy"><strong>Digital Business Profile</strong><small>A shareable business profile; page editing and analytics through the dashboard.</small></span><span class="offer-price">Included with card</span><button class="offer-add" type="button" data-open-sample data-item="digital-business-profile" aria-label="Add Digital Business Profile to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
+            <li data-item="direct-smart-card" data-icon="nfc" class="offer-item"><span class="offer-icon" data-icon="nfc" aria-hidden="true"></span><span class="offer-copy"><strong>Direct Smart Card</strong><small>Tap or scan to open one link: WhatsApp, Instagram, website or another destination.</small></span><span class="offer-price">Cardstock ₦15,000 · PVC ₦25,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="direct-smart-card" aria-label="View Direct Smart Card samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="premium-portfolio-card" data-icon="profile" class="offer-item"><span class="offer-icon" data-icon="profile" aria-hidden="true"></span><span class="offer-copy"><strong>Premium Portfolio Card</strong><small>Your own editable page with profile, services, gallery and order/contact buttons.</small></span><span class="offer-price">Cardstock ₦35,000 · PVC ₦45,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="premium-portfolio-card" aria-label="View Premium Portfolio Card samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="digital-business-profile" data-icon="profile" class="offer-item"><span class="offer-icon" data-icon="profile" aria-hidden="true"></span><span class="offer-copy"><strong>Digital Business Profile</strong><small>A shareable business profile; page editing and analytics through the dashboard.</small></span><span class="offer-price">Included with card</span><button class="offer-add offer-view" type="button" data-open-sample data-item="digital-business-profile" aria-label="View Digital Business Profile samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
           </ul>
           <a class="studio-cta" href="https://wa.me/2349031528732?text=Hello%20Pixel%20Studios%21%20I%E2%80%99d%20like%20to%20configure%20a%20Smart%20Card." target="_blank" rel="noopener">Talk to the Smart Cards team <span aria-hidden="true">↗</span></a>
         </article>
         <article id="studio-digital" class="studio-card studio-digital reveal">
           <header class="studio-heading"><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><span class="studio-kicker">STUDIO 04</span><h3>Mobile &amp; Web Development</h3><p>Websites, online stores, mobile apps and tailored business systems.</p></header>
           <ul class="offer-list">
-            <li data-item="business-websites" data-icon="web" class="offer-item"><span class="offer-icon" data-icon="web" aria-hidden="true"></span><span class="offer-copy"><strong>Business Websites</strong><small>Landing pages, business sites and portfolios; hosting included in the offer.</small></span><span class="offer-price">From ₦150,000</span><button class="offer-add" type="button" data-open-sample data-item="business-websites" aria-label="Add Business Websites to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="ecommerce-stores" data-icon="shop" class="offer-item"><span class="offer-icon" data-icon="shop" aria-hidden="true"></span><span class="offer-copy"><strong>E-commerce Stores</strong><small>Product catalogue, payment setup, order tracking and WhatsApp checkout.</small></span><span class="offer-price">From ₦250,000</span><button class="offer-add" type="button" data-open-sample data-item="ecommerce-stores" aria-label="Add E-commerce Stores to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="mobile-apps" data-icon="phone" class="offer-item"><span class="offer-icon" data-icon="phone" aria-hidden="true"></span><span class="offer-copy"><strong>Mobile Apps</strong><small>iOS + Android, push notifications, payments and store launch.</small></span><span class="offer-price">From ₦400,000</span><button class="offer-add" type="button" data-open-sample data-item="mobile-apps" aria-label="Add Mobile Apps to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
-<li data-item="business-systems" data-icon="dashboard" class="offer-item"><span class="offer-icon" data-icon="dashboard" aria-hidden="true"></span><span class="offer-copy"><strong>Business Systems</strong><small>Custom school, hospital, inventory or POS dashboards; staff, reports and training.</small></span><span class="offer-price">Custom quote</span><button class="offer-add" type="button" data-open-sample data-item="business-systems" aria-label="Add Business Systems to a project and view samples"><span class="offer-add-plus" aria-hidden="true">+</span><span>Add</span></button></li>
+            <li data-item="business-websites" data-icon="web" class="offer-item"><span class="offer-icon" data-icon="web" aria-hidden="true"></span><span class="offer-copy"><strong>Business Websites</strong><small>Landing pages, business sites and portfolios; hosting included in the offer.</small></span><span class="offer-price">From ₦150,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="business-websites" aria-label="View Business Websites samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="ecommerce-stores" data-icon="shop" class="offer-item"><span class="offer-icon" data-icon="shop" aria-hidden="true"></span><span class="offer-copy"><strong>E-commerce Stores</strong><small>Product catalogue, payment setup, order tracking and WhatsApp checkout.</small></span><span class="offer-price">From ₦250,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="ecommerce-stores" aria-label="View E-commerce Stores samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="mobile-apps" data-icon="phone" class="offer-item"><span class="offer-icon" data-icon="phone" aria-hidden="true"></span><span class="offer-copy"><strong>Mobile Apps</strong><small>iOS + Android, push notifications, payments and store launch.</small></span><span class="offer-price">From ₦400,000</span><button class="offer-add offer-view" type="button" data-open-sample data-item="mobile-apps" aria-label="View Mobile Apps samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
+<li data-item="business-systems" data-icon="dashboard" class="offer-item"><span class="offer-icon" data-icon="dashboard" aria-hidden="true"></span><span class="offer-copy"><strong>Business Systems</strong><small>Custom school, hospital, inventory or POS dashboards; staff, reports and training.</small></span><span class="offer-price">Custom quote</span><button class="offer-add offer-view" type="button" data-open-sample data-item="business-systems" aria-label="View Business Systems samples"><span class="offer-add-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></span><span>View</span></button></li>
           </ul>
           <a class="studio-cta" href="https://wa.me/2349031528732?text=Hello%20Pixel%20Studios%21%20I%E2%80%99d%20like%20a%20quote%20for%20a%20website%2C%20app%20or%20business%20system." target="_blank" rel="noopener">Talk to the Mobile &amp; Web Development team <span aria-hidden="true">↗</span></a>
         </article>
@@ -533,7 +551,7 @@
           <div class="browser-dots"><span></span><span></span><span></span></div>
           <div class="browser-url">
             <svg viewBox="0 0 24 24"><path d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 116 0v3H9z"/></svg>
-            app.pixelstudios.ng/dashboard
+            pixelstudios.com.ng/dashboard
           </div>
         </div>
         <div class="dash">
@@ -569,19 +587,19 @@
             <div class="dash-cards">
               <div class="dc-head"><span>Device</span><span>Status</span><span>Views</span><span></span></div>
               <div class="dc-row">
-                <span><span class="dc-name">Premium PVC Card</span><br /><span class="dc-sub">pixelstudios.com/card/amina</span></span>
+                <span><span class="dc-name">Premium PVC Card</span><br /><span class="dc-sub">pixelstudios.com.ng/card/amina</span></span>
                 <span><span class="pill live"><span class="dot"></span>Live</span></span>
                 <span>842</span>
                 <span class="dc-link">Edit →</span>
               </div>
               <div class="dc-row">
-                <span><span class="dc-name">Team Member Card</span><br /><span class="dc-sub">pixelstudios.com/card/amina</span></span>
+                <span><span class="dc-name">Team Member Card</span><br /><span class="dc-sub">pixelstudios.com.ng/card/amina</span></span>
                 <span><span class="pill live"><span class="dot"></span>Live</span></span>
                 <span>210</span>
                 <span class="dc-link">Edit →</span>
               </div>
               <div class="dc-row">
-                <span><span class="dc-name">Digital Menu QR</span><br /><span class="dc-sub">pixelstudios.com/menu/amina</span></span>
+                <span><span class="dc-name">Digital Menu QR</span><br /><span class="dc-sub">pixelstudios.com.ng/menu/amina</span></span>
                 <span><span class="pill paused"><span class="dot"></span>Paused</span></span>
                 <span>180</span>
                 <span class="dc-link">Edit →</span>
@@ -631,7 +649,7 @@
         <article class="tier hot reveal" data-delay="100">
           <span class="tier-badge">Portfolio page</span><h3>Premium Portfolio Card</h3><p class="tier-sub">A live business profile with your details, services, gallery and contact or order actions.</p>
           <div class="tier-prices"><div class="tp-row"><span class="m">Cardstock</span><span class="p">₦35,000</span></div><div class="tp-row"><span class="m">Plastic · PVC</span><span class="p">₦45,000</span></div></div>
-          <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Editable page at pixelstudios.com/card/you</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Dashboard access and page activity</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>NFC tap + printed QR</li></ul>
+          <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Editable page at pixelstudios.com.ng/card/you</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Dashboard access and page activity</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>NFC tap + printed QR</li></ul>
           <a class="btn btn-primary" href="https://wa.me/2349031528732?text=Hello%20Pixel%20Studios%21%20I%E2%80%99d%20like%20to%20order%20a%20Premium%20Portfolio%20Card." target="_blank" rel="noopener">Order Premium</a>
         </article>
       </div>
@@ -703,7 +721,7 @@
           <h5>Reach us</h5>
           <a href="https://wa.me/2349031528732" target="_blank" rel="noopener">WhatsApp</a>
           <a href="tel:+2349031528732">+234 903 152 8732</a>
-          <a href="mailto:hello@pixelstudios.ng">hello@pixelstudios.ng</a>
+          <a href="mailto:hello@pixelstudios.com.ng">hello@pixelstudios.com.ng</a>
           <a href="#top">Gusau · Zamfara, NG</a>
         </div>
       </div>
@@ -725,33 +743,111 @@
   </a>
 
 
-  <!-- Product sample screen: opens from each catalogue Add button -->
-  <dialog class="product-sample-dialog" id="productSampleDialog" aria-labelledby="productSampleTitle">
+  <!-- ===================== SAMPLE ROOM ===================== -->
+  <dialog class="product-sample-dialog" id="productSampleDialog" aria-labelledby="sampleRoomTitle">
     <div class="product-sample-shell">
       <header class="sample-screen-bar">
         <button class="sample-back" type="button" data-close-product-sample><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to studios</span></button>
         <span class="sample-screen-kicker">PIXEL STUDIOS · SAMPLE ROOM</span>
-        <button class="sample-close" type="button" data-close-product-sample aria-label="Close product samples">×</button>
+        <div class="sample-bar-actions">
+          <button class="sample-cart" type="button" data-open-cart>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 12H7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+            <span>Cart</span><b id="cartCountInRoom">0</b>
+          </button>
+          <button class="sample-close" type="button" data-close-product-sample aria-label="Close the sample room">×</button>
+        </div>
       </header>
-      <div class="sample-screen-content">
-        <div class="sample-product-intro"><span class="eyebrow" id="productSampleStudio">Product samples</span>
-          <div class="sample-product-title-row"><div><h2 id="productSampleTitle">Product samples</h2><p id="productSampleDescription"></p></div><div class="sample-product-price" id="productSamplePrice"></div></div>
-          <p class="sample-disclaimer"><strong>Concept previews.</strong> These are sample directions, not a claim of completed client work. Final artwork, quantity, materials and turnaround are confirmed in your brief.</p>
-        </div>
-        <div class="sample-gallery-head"><div><span class="sample-count-label">DESIGN DIRECTIONS</span><h3>Explore the samples</h3></div><span class="sample-gallery-note">Choose a direction to discuss with the studio</span></div>
-        <div class="product-sample-grid" id="productSampleGrid"></div>
-        <div class="sample-detail-columns">
-          <section class="sample-options-card"><span class="sample-count-label">OPTIONS IN THE APP</span><h3 id="productSampleOptionsTitle">Available options</h3><div class="sample-option-chips" id="productSampleOptions"></div></section>
-          <aside class="sample-add-card"><div class="sample-add-icon" id="productSampleIcon"></div><span class="sample-count-label">YOUR PROJECT</span><h3>Add this to your brief</h3><p>Build a shortlist of products, then send one clear WhatsApp enquiry with your selections.</p><button class="btn btn-primary sample-add-project" id="addProductToProject" type="button"><span aria-hidden="true">+</span> Add to my project</button><span class="sample-add-feedback" id="productSampleFeedback" role="status" aria-live="polite"></span></aside>
-        </div>
-      </div>
+      <div class="sample-screen-content" id="sampleRoomBody"></div>
     </div>
   </dialog>
-  <div class="project-tray" id="projectTray" hidden><div class="project-tray-copy"><span class="project-tray-count" id="projectTrayCount">0</span><span id="projectTrayLabel">items in your project</span></div><button class="project-tray-clear" type="button" id="clearProjectItems">Clear</button><a class="btn btn-primary project-tray-send" id="sendProjectItems" href="https://wa.me/2349031528732" target="_blank" rel="noopener">Send project brief <span aria-hidden="true">↗</span></a></div>
+
+  <!-- ===================== BRIEF SHEET ===================== -->
+  <div class="brief-backdrop" id="briefBackdrop" hidden>
+    <div class="brief-sheet" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+      <div class="brief-body" id="briefBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================== CART ===================== -->
+  <dialog class="cart-modal" id="cartModal" aria-labelledby="cartTitle">
+    <div class="cart-shell">
+      <header class="cart-bar">
+        <div>
+          <span class="sr-eyebrow">Your cart</span>
+          <h2 id="cartTitle">The brief you are building</h2>
+        </div>
+        <button class="sample-close" type="button" data-close-cart aria-label="Close the cart">×</button>
+      </header>
+      <div class="cart-body" id="cartBody"></div>
+    </div>
+  </dialog>
+
+  <!-- ===================== CHECKOUT ===================== -->
+  <dialog class="checkout-modal" id="checkoutModal" aria-labelledby="checkoutTitle">
+    <form class="checkout-form" id="checkoutForm" novalidate>
+      <header class="checkout-head">
+        <div>
+          <span class="sr-eyebrow">Almost done · <span id="checkoutCount">0 items</span></span>
+          <h2 id="checkoutTitle">Where should we send the quote?</h2>
+          <p>One form for the whole brief. We reply within one working day with questions, a price and a date.</p>
+        </div>
+        <button class="sample-close" type="button" data-close-checkout aria-label="Close checkout">×</button>
+      </header>
+      <div class="checkout-grid">
+        <label class="brief-field"><span>Your name <em>required</em></span><input name="name" type="text" autocomplete="name" required placeholder="Full name"></label>
+        <label class="brief-field"><span>Email <em>required</em></span><input name="email" type="email" autocomplete="email" required placeholder="you@business.com"></label>
+        <label class="brief-field"><span>Phone / WhatsApp <em>required</em></span><input name="phone" type="tel" autocomplete="tel" required placeholder="+234 …"></label>
+        <label class="brief-field"><span>Business name</span><input name="business" type="text" autocomplete="organization" placeholder="Optional"></label>
+        <label class="brief-field"><span>City</span><input name="city" type="text" autocomplete="address-level2" placeholder="Abuja, Lagos, elsewhere"></label>
+        <label class="brief-field checkout-note"><span>Anything else about this order?</span><textarea name="note" rows="3" placeholder="Deadlines, budget, or how you found us."></textarea></label>
+      </div>
+      <p class="checkout-error" id="checkoutError" hidden role="alert"></p>
+      <div class="checkout-actions">
+        <button class="btn btn-primary" type="submit">Send my brief <span aria-hidden="true">→</span></button>
+        <span class="checkout-fine">No payment now. We confirm scope and price in writing first.</span>
+      </div>
+      <div class="checkout-fallback" id="checkoutFallback" hidden>
+        <p>If the form will not send, the same brief is ready to go on WhatsApp:</p>
+        <a class="btn btn-primary" href="https://wa.me/2349031528732" target="_blank" rel="noopener">Open WhatsApp with my brief <span aria-hidden="true">↗</span></a>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== SUCCESS ===================== -->
+  <dialog class="success-modal" id="successModal" aria-labelledby="successTitle">
+    <div class="success-inner">
+      <div class="success-anim" aria-hidden="true">
+        <span class="success-ring success-ring--1"></span>
+        <span class="success-ring success-ring--2"></span>
+        <span class="success-ring success-ring--3"></span>
+        <svg class="success-tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 27l7.5 7.5L38 19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="sr-eyebrow">Order received</span>
+      <h2 id="successTitle">Details sent successfully.</h2>
+      <p class="success-lede">Your brief is with the studio and a copy is on its way to your inbox. <strong>Our team will contact you soon</strong> — usually within one working day.</p>
+      <div class="success-order">
+        <span>Your order number</span>
+        <b id="successOrderNo">PS-0000-0000</b>
+        <small>Keep this. Quote it if you call or message us.</small>
+      </div>
+      <ul class="success-items" id="successItems"></ul>
+      <div class="success-actions">
+        <a class="btn btn-primary" id="successWhatsapp" href="https://wa.me/2349031528732" target="_blank" rel="noopener">Complete your order on WhatsApp <span aria-hidden="true">↗</span></a>
+        <button class="btn" type="button" data-close-success>Stay on the site</button>
+      </div>
+      <p class="success-fine">Optional — the order is already in. WhatsApp is just faster if you want to talk to a person now.</p>
+    </div>
+  </dialog>
+
+  <div class="ps-toasts" id="psToasts" aria-live="polite"></div>
 
     <script src="assets/js/qr.js?v=2.0"></script>
   <script src="assets/js/theme.js?v=2.0"></script>
   <script src="assets/js/main.js?v=2.3"></script>
-  <script src="assets/js/product-samples.js?v=1.2"></script>
+  <script src="assets/js/pixel-api.js?v=2.0"></script>
+  <script src="assets/js/product-samples.js?v=2.0"></script>
+  <script src="assets/js/sample-art.js?v=1.0"></script>
+  <script src="assets/js/store.js?v=1.0"></script>
+  <script src="assets/js/auth-modal.js?v=1.0"></script>
 </body>
 </html>

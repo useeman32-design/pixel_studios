@@ -191,6 +191,76 @@ def main():
     st, r = call("GET", "page?slug=" + slug)
     step("deleting the account removes the page", st == 404, st)
 
+    # ---------- orders: the landing page brief → dashboard ----------
+    st, r = call("POST", "order", {
+        "customer": {"name": "Test Buyer", "email": "buyer-" + STAMP + "@example.ng",
+                     "phone": "+234 809 555 1212", "business": "Test Buyer Ltd", "city": "Abuja"},
+        "items": [
+            {"service": "logo-design", "sample": "Wordmark", "custom": False, "quantity": "1 logo",
+             "notes": "Signboard safe.", "answers": {"business": "Test Buyer Ltd", "colours": "Green and sand"}},
+            {"service": "custom-mugs", "sample": "Custom direction", "custom": True, "quantity": "500",
+             "notes": "", "answers": {"describe": "Stoneware wrap mug"}},
+        ],
+        "note": "Launching soon.",
+    })
+    order_no = (r.get("orderNo") or "")
+    step("a public visitor can send a brief", st == 200 and r.get("ok") and order_no.startswith("PS-"), (st, r))
+    step("the order number comes back", bool(order_no), order_no)
+    step("the WhatsApp link carries the order number", order_no and order_no in (r.get("whatsapp") or ""), r.get("whatsapp"))
+
+    st, r = call("POST", "order", {"customer": {"name": "x", "email": "bad", "phone": "1"}, "items": []})
+    step("an empty brief is refused", st == 422, (st, r.get("error")))
+
+    st, r = call("GET", "order?no=" + order_no + "&email=buyer-" + STAMP + "@example.ng")
+    step("the customer can look up their own order", st == 200 and len((r.get("data") or {}).get("items", [])) == 2, (st, r.get("error")))
+    st, r = call("GET", "order?no=" + order_no + "&email=someone-else@example.ng")
+    step("an order number alone reveals nothing", st == 404, st)
+
+    st, r = call("GET", "orders")
+    step("the order desk needs a signed-in account", st == 401, st)
+
+    admin_tok = admin
+    st, r = call("GET", "orders?q=" + order_no, token=admin_tok)
+    found = (r.get("data") or {}).get("orders", [])
+    step("an admin can find an order by its ID", st == 200 and len(found) == 1, (st, r))
+    order_id = found[0]["id"] if found else 0
+
+    st, r = call("GET", "orders?q=5551212", token=admin_tok)
+    step("search finds an order by phone digits", (r.get("data") or {}).get("total") == 1, r.get("data"))
+
+    st, r = call("GET", "orders?q=" + STAMP, token=admin_tok)
+    step("search finds an order by email", (r.get("data") or {}).get("total") >= 1, r.get("data"))
+
+    st, r = call("GET", "orders?q=Custom%20Mugs", token=admin_tok)
+    step("search finds an order by service type", (r.get("data") or {}).get("total") >= 1, r.get("data"))
+
+    st, r = call("GET", "order-detail?id=" + str(order_id), token=admin_tok)
+    d = r.get("data") or {}
+    step("the full brief is readable, answers included", st == 200 and len(d.get("items", [])) == 2
+         and "colours" in (d.get("items") or [{}])[0].get("answers", {}), (st, d.get("items")))
+
+    st, r = call("POST", "order-update", {"id": order_id, "status": "quoted", "note": "Quote sent."}, token=admin_tok)
+    step("an admin can move an order along", st == 200 and r.get("ok"), (st, r))
+    st, r = call("GET", "orders?status=quoted", token=admin_tok)
+    step("orders can be filtered by status", any(o["id"] == order_id for o in (r.get("data") or {}).get("orders", [])), r.get("data"))
+
+    st, r = call("POST", "order-update", {"id": order_id, "status": "not-a-status"}, token=admin_tok)
+    step("an unknown status is refused", st == 422, (st, r.get("error")))
+
+    # A fresh staff account: the earlier one was deleted by the flow above.
+    st, r = call("POST", "auth/register", {"name": "Order Reader", "email": "reader-" + STAMP + "@example.ng",
+                                           "phone": "08090001111", "password": "Reader-pass1"})
+    reader_uid = (r.get("user") or {}).get("id")
+    if reader_uid:
+        call("POST", "admin/user", {"id": reader_uid, "action": "make_staff"}, token=admin_tok)
+    st, r = call("POST", "auth/login", {"email": "reader-" + STAMP + "@example.ng", "password": "Reader-pass1"})
+    staff_tok = r.get("token")
+    if staff_tok:
+        st, r = call("POST", "order-update", {"id": order_id, "status": "won"}, token=staff_tok)
+        step("staff can read the order desk but not change orders", st == 403, (st, r.get("error")))
+        st, r = call("GET", "orders", token=staff_tok)
+        step("staff can open the order desk", st == 200, st)
+
     # ---------- password reset ----------
     st, r = call("POST", "auth/forgot", {"email": "amina@aureliahomes.ng"})
     okp = "if that email" in (r.get("message") or "").lower()

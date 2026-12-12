@@ -59,6 +59,20 @@ The front-end is already wired: `PixelAPI.base = "../api"`, `DASH.api =
 
 ---
 
+### Configuration for orders
+
+Three constants in `config.php` matter to the ordering flow:
+
+```php
+define('PUBLIC_BASE', 'https://pixelstudios.com.ng'); // links in every email
+define('ORDER_EMAIL', 'hello@pixelstudios.com.ng');   // where briefs land (comma-separate several)
+define('WHATSAPP_NUMBER', '2349031528732');           // the "complete on WhatsApp" link
+```
+
+`MAIL_FROM` must be a mailbox on your own domain or cPanel will refuse to send.
+
+---
+
 ## 2 · Endpoints
 
 | Method | Route                    | Auth | Body / query                                    | Returns |
@@ -89,6 +103,28 @@ The front-end is already wired: `PixelAPI.base = "../api"`, `DASH.api =
 | GET    | `/api/admin/summary`     | admin | –                                              | `{ok, data:{users,active,suspended,pages,livePages,cards,views7d,signups7d}}` |
 | GET    | `/api/admin/users`       | admin | `?q=&status=&role=&page=`                       | `{ok, data:{total,page,perPage,users[]}}` |
 | POST   | `/api/admin/user`        | admin | `{id,action}`                                   | `{ok, user}` |
+| POST   | `/api/order`             | –    | `{customer:{…},items:[{service,sample,custom,quantity,notes,answers}],note?}` | `{ok, id, orderNo, whatsapp}` |
+| GET    | `/api/order?no=&email=`  | –    | both must match                                 | `{ok, data:{orderNo,status,items}}` |
+| GET    | `/api/orders`            | staff | `?q=&status=&service=&page=`                   | `{ok, data:{total,page,orders[]}}` |
+| GET    | `/api/order-detail?id=`  | staff | –                                              | `{ok, data:{customer,items,note,summary}}` |
+| POST   | `/api/order-update`      | admin | `{id, status?, note?}`                         | `{ok, data}` |
+| GET    | `/api/orders/export`     | admin | –                                              | CSV download |
+
+**Orders.** A brief placed on the landing page is written to three tables —
+`orders` (the number and status), `order_requests` (who, and how to reach
+them) and `order_items` (one row per service, with that service's answers as
+JSON). No account is needed: `orders.user_id` stays `NULL` unless the email
+matches a registered customer, in which case the order is attached to that
+account automatically and appears in their dashboard.
+
+The order number looks like `PS-2609-7K2M` and is what the customer sees, what
+the confirmation email quotes and what the optional WhatsApp message carries.
+Every order is emailed to `ORDER_EMAIL` **and** stored, so a mail failure never
+loses a brief — the admin panel is the record of truth.
+
+`GET /api/orders` searches one box across: order number, customer name, email,
+business, city, status, service type and phone (digits only, so `0803…` and
+`+234 803…` both match). Statuses are `new → contacted → quoted → won | lost`.
 
 `action` is one of `suspend`, `activate`, `make_admin`, `make_staff`,
 `make_customer`, `delete`, `resend_welcome`. An admin cannot suspend or delete
@@ -164,7 +200,9 @@ dashboard re-renders itself with no code changes.
 | `services`        | the "What I do" list on a page                               |
 | `menu_categories`, `menu_items` | the digital menu                              |
 | `team_members`    | staff cards                                                  |
-| `orders`          | card/device order history with a 4-step progress tracker     |
+| `orders`          | every order: device history and landing-page briefs. `status` is the studio pipeline (`new`…`lost`), `step` drives the customer tracker |
+| `order_requests`  | one row per order: name, email, phone, business, city, note, source, IP |
+| `order_items`     | one row per service in a brief: direction, quantity, notes, `answers` (JSON) |
 | `password_resets` | single-use SHA-256 reset tokens, 1-hour expiry               |
 | `email_verifications` | single-use confirm tokens, 3-day expiry                  |
 | `auth_throttle`   | per-IP counters for register / login / forgot / reset        |

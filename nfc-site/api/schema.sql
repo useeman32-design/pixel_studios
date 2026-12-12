@@ -219,19 +219,59 @@ CREATE TABLE IF NOT EXISTS team_members (
   CONSTRAINT fk_team_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+/* user_id is NULL for a brief placed without an account; it is filled in
+   automatically when the email matches a registered customer. */
 CREATE TABLE IF NOT EXISTS orders (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  user_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NULL,
   order_no VARCHAR(20) NOT NULL,
   item VARCHAR(160) NOT NULL,
   placed_on VARCHAR(40) NOT NULL DEFAULT '',
   total INT UNSIGNED NOT NULL DEFAULT 0,
   step TINYINT UNSIGNED NOT NULL DEFAULT 1,   -- 1 placed · 2 design · 3 production · 4 delivered
-  status VARCHAR(40) NOT NULL DEFAULT 'Order placed',
+  status VARCHAR(40) NOT NULL DEFAULT 'new',  -- new · contacted · quoted · won · lost
+  internal_notes TEXT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_orders_no (order_no),
   KEY idx_orders_user (user_id),
+  KEY idx_orders_status (status),
   CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* Who placed it, and how to reach them. One row per order. */
+CREATE TABLE IF NOT EXISTS order_requests (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_id INT UNSIGNED NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  phone VARCHAR(40) NOT NULL,
+  business VARCHAR(140) NOT NULL DEFAULT '',
+  city VARCHAR(80) NOT NULL DEFAULT '',
+  note TEXT NULL,
+  source VARCHAR(255) NOT NULL DEFAULT '',
+  ip VARCHAR(45) NOT NULL DEFAULT '',
+  user_agent VARCHAR(255) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_order_requests (order_id),
+  KEY idx_order_requests_email (email),
+  KEY idx_order_requests_phone (phone),
+  CONSTRAINT fk_order_requests FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* One row per service in the brief; answers holds that service's questions. */
+CREATE TABLE IF NOT EXISTS order_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_id INT UNSIGNED NOT NULL,
+  service VARCHAR(60) NOT NULL,
+  label VARCHAR(120) NOT NULL,
+  sample VARCHAR(120) NOT NULL DEFAULT '',
+  custom TINYINT(1) NOT NULL DEFAULT 0,
+  quantity VARCHAR(40) NOT NULL DEFAULT '',
+  notes TEXT NULL,
+  answers JSON NULL,
+  KEY idx_order_items_order (order_id),
+  KEY idx_order_items_service (service),
+  CONSTRAINT fk_order_items FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
