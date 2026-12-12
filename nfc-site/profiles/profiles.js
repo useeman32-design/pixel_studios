@@ -632,8 +632,16 @@
     if (structure) structure.textContent = familyMeta(profile).label;
     var focus = $('#previewLayoutFocus');
     if (focus) focus.textContent = familyMeta(profile).focus;
-    var message = 'Hello Pixel Studios! I would like to discuss a business profile similar to the fictional ' + profile.brand + ' sample. Please confirm the current options, pricing and next steps.';
-    $('#previewDiscussLink').href = 'https://wa.me/2349031528732?text=' + encodeURIComponent(message);
+    /* "Discuss a similar profile" is the on-site brief, pre-armed with the
+       concept they were looking at — no WhatsApp detour required. */
+    var link = $('#previewDiscussLink');
+    if (link) {
+      link.href = 'discuss.html?concept=' + encodeURIComponent(profile.id) +
+        '&brand=' + encodeURIComponent(profile.brand) +
+        '&family=' + encodeURIComponent(familyMeta(profile).label || '');
+      link.target = '_self';
+      link.removeAttribute('rel');
+    }
     setAddress(profile);
     $('#previewPageTabs').innerHTML = pageTabsMarkup(profile,'sidebar-tab-');
     renderPreviewPage();

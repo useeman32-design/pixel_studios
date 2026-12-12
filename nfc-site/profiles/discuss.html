@@ -34,6 +34,10 @@
     .discuss-form-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
     .discuss-form-head h2 { margin: 6px 0 0; font-size: 19px; letter-spacing: -.03em; }
     .form-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .concept-note { margin-bottom: 18px; padding: 14px 16px; border: 1px solid var(--hairline-2); border-left: 3px solid var(--brand); border-radius: 0 12px 12px 0; background: var(--bg-soft); }
+    .concept-note[hidden] { display: none; }
+    .concept-note p { margin: 6px 0 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.55; }
+    .concept-note b { color: var(--ink); }
     .discuss-submit { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
     .discuss-submit .btn { min-height: 50px; }
     .discuss-hint { color: var(--ink-3); font-size: 11px; }
@@ -112,6 +116,7 @@
         </ul>
 
         <div class="discuss-form-card" id="formCard">
+          <div class="concept-note" id="conceptNote" hidden></div>
           <div class="discuss-form-head">
             <div>
               <span class="sr-eyebrow">Your details</span>

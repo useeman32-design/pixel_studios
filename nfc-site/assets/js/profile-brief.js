@@ -16,6 +16,26 @@
   var form = document.getElementById('profileBrief');
   if (!form) return;
 
+  /* Arriving from the library: "discuss a similar profile" carries the concept
+     they were looking at, so the brief starts already half-filled. */
+  var params = new URLSearchParams(window.location.search);
+  var concept = params.get('concept') || '';
+  var conceptBrand = params.get('brand') || '';
+  var conceptFamily = params.get('family') || '';
+  if (conceptBrand) {
+    var note = document.getElementById('conceptNote');
+    if (note) {
+      note.hidden = false;
+      note.innerHTML = '<span class="sr-eyebrow">Starting from the library</span>' +
+        '<p>You picked <b>' + esc(conceptBrand) + '</b>' + (conceptFamily ? ' · ' + esc(conceptFamily) : '') +
+        '. Keep what you like about it and change the rest below — this brief is about your business, not the sample.</p>';
+    }
+    if (form.elements.describe && !form.elements.describe.value) {
+      form.elements.describe.value = 'I liked the ' + conceptBrand + ' sample' +
+        (conceptFamily ? ' (' + conceptFamily + ')' : '') + ' — I would like something in that spirit for my business. ';
+    }
+  }
+
   var API = window.PixelAPI;
   var errEl = document.getElementById('briefError');
   var WHATSAPP = '2349031528732';
@@ -126,7 +146,8 @@
           look: v.look || '',
           describe: v.describe,
           photos: v.assets || '',
-          domain: v.domain || ''
+          domain: v.domain || '',
+          inspiredBy: conceptBrand ? conceptBrand + ' (' + concept + ')' : ''
         }
       }],
       note: 'Profile brief started on /profiles/discuss.html'
