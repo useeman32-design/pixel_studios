@@ -1,0 +1,21 @@
+---
+# ============================================================
+#  PIXEL STUDIOS · cPanel deploy hook
+# ------------------------------------------------------------
+#  Used by cPanel → Git™ Version Control → "Deploy HEAD Commit".
+#  The repository root is the Expo mobile app; the website lives in
+#  nfc-site/. This copies that folder into the account's web root.
+#
+#  If your domain does NOT point at public_html, change DEPLOYPATH,
+#  e.g. /home/<cpaneluser>/pixelstudios.com.ng  or  .../public_html/sub
+#
+#  Note: this copies and overwrites. It never deletes files that were
+#  removed from the repository — clean those up by hand if needed.
+# ============================================================
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -Rf nfc-site/. $DEPLOYPATH/
+    - /bin/rm -rf $DEPLOYPATH/api/preview
+    - /usr/bin/find $DEPLOYPATH -name "node_modules" -prune -exec /bin/rm -rf {} +
