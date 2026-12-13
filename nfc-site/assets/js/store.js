@@ -25,6 +25,7 @@
   var STORE_KEY = 'ps_cart_v2';
   var CATALOG = window.PixelStudiosCatalog || {};
   var API = window.PixelAPI;
+  var CART = window.PixelCart || null;
   var WHATSAPP = '2349031528732';
 
   /* ------------------------------------------------------------------ util -- */
@@ -42,6 +43,7 @@
   var cart = [];
 
   function read() {
+    if (CART) { cart = CART.items(); return cart; }
     try {
       var raw = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
       cart = Array.isArray(raw) ? raw.filter(function (l) { return l && CATALOG[l.service]; }) : [];
@@ -49,17 +51,21 @@
     return cart;
   }
   function write() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(cart)); } catch (e) { /* this page still works */ }
+    if (!CART) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(cart)); } catch (e) { /* this page still works */ }
+    }
     paint();
     try {
       window.dispatchEvent(new CustomEvent('pixelstudios:cartchange', { detail: { items: cart } }));
     } catch (e) { /* optional integration */ }
   }
   function add(line) {
+    if (CART) { CART.add(line); cart = CART.items(); write(); return; }
     cart.push(line);
     write();
   }
   function remove(id) {
+    if (CART) { CART.remove(id); cart = CART.items(); write(); return; }
     cart = cart.filter(function (l) { return l.id !== id; });
     write();
   }
@@ -539,6 +545,11 @@
     }
 
     backdrop.hidden = false;
+    /* A plain fixed overlay can end up behind an open <dialog>; promoting the
+       sheet to the top layer guarantees it appears over the sample room. */
+    try {
+      if (backdrop.showPopover && !backdrop.matches(':popover-open')) backdrop.showPopover();
+    } catch (e) { /* older browsers keep the z-index path */ }
     requestAnimationFrame(function () { backdrop.classList.add('is-open'); });
     document.body.classList.add('sheet-open');
     var first = body.querySelector('input, textarea, select');
@@ -575,6 +586,9 @@
   function closeBrief() {
     var backdrop = document.getElementById('briefBackdrop');
     if (!backdrop) return;
+    try {
+      if (backdrop.hidePopover && backdrop.matches(':popover-open')) backdrop.hidePopover();
+    } catch (e) { /* no-op */ }
     backdrop.classList.remove('is-open');
     document.body.classList.remove('sheet-open');
     window.setTimeout(function () { backdrop.hidden = true; }, 200);
@@ -632,6 +646,7 @@
     add(line);
     closeBrief();
     closeRoom();
+    cart = read();
     toast(product.title + ' added to your cart.');
     var badge = document.getElementById('cartCount');
     if (badge) {
@@ -673,11 +688,15 @@
 
   function renderCart() {
     var host = document.getElementById('cartBody');
-    var badge = document.getElementById('cartCount');
     var n = cart.length;
-    if (badge) {
-      badge.textContent = String(n);
-      badge.hidden = n === 0;
+    /* Every cart badge on the page — header, mobile menu, sample room — is
+       written by the shared module so they can never disagree. */
+    if (CART) CART.badge();
+    else {
+      document.querySelectorAll('[data-cart-count], #cartCount, #cartCountMobile, #cartCountInRoom').forEach(function (el) {
+        el.textContent = String(n);
+        if (el.id === 'cartCount') el.hidden = n === 0;
+      });
     }
     if (!host) return;
 
@@ -941,7 +960,10 @@
       if (t.closest('[data-checkout]')) { e.preventDefault(); openCheckout(); return; }
       if (t.closest('[data-clear-cart]')) {
         e.preventDefault();
-        cart = []; write(); toast('Cart cleared.');
+        if (CART) CART.clear(); else { cart = []; write(); }
+        cart = read();
+        write();
+        toast('Cart cleared.');
         return;
       }
       var rm = t.closest('[data-remove-line]');
@@ -989,6 +1011,15 @@
       });
     }
 
+    /* Another screen changed the cart: repaint without touching storage. */
+    window.addEventListener('pixelstudios:cartchange', function () {
+      var before = cart.length;
+      cart = read();
+      paint();
+      var m = document.getElementById('cartModal');
+      if (cart.length !== before && m && m.open) renderCart();
+    });
+
     paint();
   }
 
@@ -1000,7 +1031,7 @@
     openCart: openCart,
     toast: toast,
     cart: function () { return cart.slice(); },
-    clear: function () { cart = []; write(); }
+    clear: function () { if (CART) CART.clear(); cart = []; write(); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureInit);

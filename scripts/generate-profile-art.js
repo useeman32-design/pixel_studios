@@ -8,32 +8,45 @@ const root = path.resolve(__dirname, '..');
 const outDir = path.join(root, 'nfc-site/assets/profile-art');
 const browser = { window: { console } };
 vm.createContext(browser);
-for (const file of ['nfc-site/assets/js/profile-templates.js', 'nfc-site/assets/js/profile-expansion.js']) {
-  vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), browser, { filename: file });
+/* The old template files live in nfc-site/_retired once the v3 library retires
+   them; read them from wherever they are so older art keys keep their files. */
+for (const file of ['nfc-site/assets/js/profile-templates.js', 'nfc-site/_retired/profile-templates.js',
+                    'nfc-site/assets/js/profile-expansion.js', 'nfc-site/_retired/profile-expansion.js']) {
+  const full = path.join(root, file);
+  if (fs.existsSync(full)) vm.runInContext(fs.readFileSync(full, 'utf8'), browser, { filename: file });
 }
-const profiles = browser.window.PSProfileTemplates.profiles;
-const arts = [...new Set(profiles.map(p => p.art))].sort();
+/* The current library (assets/js/profile-data.js) owns the art keys; the older
+   template set is still read so nothing that used to render loses its file. */
+vm.runInContext(fs.readFileSync(path.join(root, 'nfc-site/assets/js/profile-data.js'), 'utf8'), browser, { filename: 'nfc-site/assets/js/profile-data.js' });
+const profiles = (browser.window.PSProfileTemplates && browser.window.PSProfileTemplates.profiles) || [];
+const current = (browser.window.PixelProfiles && browser.window.PixelProfiles.all) || [];
+const keys = new Set(profiles.map(p => p.art));
+current.forEach(p => {
+  if (p.art) keys.add(p.art);
+  (p.gallery || []).forEach(g => keys.add(g));
+});
+const arts = [...keys].sort();
 fs.mkdirSync(outDir, { recursive: true });
 
 const memberships = {
-  architecture: ['construction','facility','inspection','materials','property','roof','stay','survey','urban','venue','workspace','bridge','engineering'],
+  architecture: ['construction','facility','inspection','materials','property','roof','stay','survey','urban','venue','workspace','bridge','engineering','architecture','courtyard','land','site'],
   blueprint: ['blueprint'],
-  interior: ['interior','homegoods'],
-  digital: ['ai','analytics','automation','cloud','code','iot','mobile','network','product','security','software','support','web'],
-  health: ['care','calm','clinic','dental','eye','fitness','lab','maternal','movement','nutrition','pharmacy','salon','spa','speech','veterinary','yoga','nails','hair','barber'],
-  food: ['agriculture','bakery','catering','coffee','dessert','farm','food','fooddelivery','foodtruck','juice','market','mealprep','produce','seeds','tea','kitchen'],
-  fashion: ['accessory','atelier','bag','bridal','fashion','fragrance','gift','jewelry','shoes','skincare','sportswear','vintage'],
-  travel: ['bike','boat','bus','car','city','concierge','ev','mountain','move','parcel','travel','travelphoto','shipping'],
-  energy: ['generator','recycle','solar','water'],
-  garden: ['garden'],
-  learning: ['books','child','craft','language','language2','learning','research','school','scholarship','speech2','sports','training','youth'],
-  business: ['career','desk','document','finance','ledger','legal','meeting'],
-  creative: ['art','audio','brand','camera','film','gallery','illustration','media','microphone','motion','mural','music','print','social','writing'],
-  tools: ['cleaning','electrical','farmtools','pest','plumbing','repair','tools','wood'],
-  event: ['event'],
-  audio: [],
-  mobility: ['auto-detail','fooddelivery','parcel'],
-  community: ['community','people']
+  interior: ['interior','homegoods','living','textile','ceramic'],
+  digital: ['ai','analytics','automation','cloud','code','iot','mobile','network','product','security','software','support','web','screen','grid','data'],
+  health: ['care','calm','clinic','dental','eye','fitness','lab','maternal','movement','nutrition','pharmacy','salon','spa','speech','veterinary','yoga','nails','hair','barber','wellness','gym','beauty','physio','training'],
+  food: ['agriculture','bakery','catering','coffee','dessert','farm','food','fooddelivery','foodtruck','juice','market','mealprep','produce','seeds','tea','kitchen','cafe','bread','pastry','plating'],
+  fashion: ['accessory','atelier','bag','bridal','fashion','fragrance','gift','jewelry','shoes','skincare','sportswear','vintage','fabric','retail'],
+  travel: ['bike','boat','bus','car','city','concierge','ev','mountain','move','parcel','travel','travelphoto','shipping','logistics','hotel','trail','camp'],
+  energy: ['generator','recycle','solar','water','energy'],
+  garden: ['garden','flowers','botanic','green','agriculture','farm'],
+  learning: ['books','child','craft','language','language2','learning','research','school','scholarship','speech2','sports','training','youth','education','classroom','study','classroom'],
+  business: ['career','desk','document','finance','ledger','legal','meeting','charts','office','stationery','people','property'],
+  creative: ['art','audio','brand','camera','film','gallery','illustration','media','microphone','motion','mural','music','print','social','writing','motif','photography','studio'],
+  tools: ['cleaning','electrical','farmtools','pest','plumbing','repair','tools','wood','install','workshop'],
+  event: ['event','events','ceremony'],
+  audio: ['sound'],
+  mobility: ['auto-detail','fooddelivery','parcel','auto','dispatch','bike','city'],
+  community: ['community','people','team','portrait']
 };
 const paletteSets = {
   architecture: ['#edf0e9','#243d3a','#d58158','#d4b796'],
