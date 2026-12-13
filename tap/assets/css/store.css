@@ -154,11 +154,16 @@
 
 /* ------------------------------------------------------- brief sheet -- */
 .brief-backdrop {
-  position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-end; justify-content: center;
+  /* Above the sample room dialog (200) and the top layer, so the brief always
+     appears over the room it was opened from — never hidden behind it. */
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center;
   padding: 0; background: rgba(4, 8, 9, .72); backdrop-filter: blur(6px);
   opacity: 0; transition: opacity .22s var(--ease);
 }
 .brief-backdrop[hidden] { display: none; }
+/* When the sheet is a popover, drop the UA's centred box so the class styles
+   (fixed, inset 0, bottom-aligned) decide the layout. */
+.brief-backdrop[popover] { margin: 0; border: 0; padding: 0; width: 100%; height: 100%; max-width: none; max-height: none; inset: 0; }
 .brief-backdrop.is-open { opacity: 1; }
 .brief-sheet {
   width: min(680px, 100%); max-height: 92dvh; overflow: auto; overscroll-behavior: contain;
@@ -444,14 +449,19 @@ body.store-open, body.sheet-open { overflow: hidden; }
 
 /* ------------------------------------------------------- sign in / up -- */
 .auth-modal {
-  width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0;
+  width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0;
+  overflow: auto;
   border: 0; background: transparent; color: var(--ink);
 }
 .auth-modal::backdrop { background: rgba(4, 8, 9, .82); backdrop-filter: blur(8px); }
-.auth-modal[open] { display: grid; place-items: center; }
+.auth-modal[open] { display: grid; place-items: center; padding: 18px 0; }
 .auth-shell {
   display: grid; grid-template-columns: .85fr 1fr; width: min(860px, calc(100vw - 28px));
-  max-height: calc(100dvh - 36px); overflow: hidden;
+  /* dvh where supported, vh as the fallback: the panel has to scroll on a
+     short laptop screen as well as a phone. */
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
+  overflow: hidden; min-height: 0;
   border: 1px solid var(--hairline-2); border-radius: 24px; background: var(--bg-soft);
   box-shadow: 0 40px 120px rgba(0, 0, 0, .7);
 }
@@ -469,7 +479,7 @@ body.store-open, body.sheet-open { overflow: hidden; }
 .auth-side li span { color: var(--brand); font-weight: 800; }
 .auth-side-foot { margin: auto 0 0; padding-top: 18px; color: var(--ink-3); font-size: 10.5px; line-height: 1.5; }
 
-.auth-main { position: relative; padding: 30px 32px; overflow: auto; }
+.auth-main { position: relative; padding: 30px 32px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; }
 .auth-close {
   position: absolute; top: 16px; right: 16px; width: 38px; height: 38px;
   border: 1px solid var(--hairline-2); border-radius: 11px; background: var(--surface);
@@ -519,3 +529,130 @@ body.store-open, body.sheet-open { overflow: hidden; }
   .auth-main { padding: 26px 20px 24px; }
 }
 .auth-modal :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+/* ============================================================================
+   CART ON EVERY SCREEN · shared shell, shared number
+   ----------------------------------------------------------------------------
+   Appended to store.css. The landing page uses its own dialogs; every other
+   page gets the compact pair built by cart-ui.js. Both draw from the same
+   .nav-cart / data-cart-count contract so the number never disagrees.
+   ========================================================================== */
+
+.nav-cart[data-cart-button].has-lines { border-color: var(--brand); color: var(--brand-deep); background: var(--brand-soft); }
+
+/* ------------------------------------------------------------- the dialogs -- */
+.ps-cart-dialog {
+  width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0;
+  border: 0; background: transparent; color: var(--ink);
+}
+.ps-cart-dialog::backdrop { background: rgba(4, 8, 9, .84); backdrop-filter: blur(9px); }
+.ps-cart-dialog[open] { display: grid; place-items: center; padding: 16px; }
+
+.ps-cart-shell {
+  width: min(1000px, 100%); max-height: calc(100dvh - 32px); overflow: auto;
+  border: 1px solid var(--hairline-2); border-radius: 24px; background: var(--bg-soft);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .65);
+}
+.ps-cart-bar {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 18px;
+  padding: 22px 26px 18px; border-bottom: 1px solid var(--hairline);
+  background: var(--bg-soft); backdrop-filter: blur(10px);
+}
+.ps-cart-kicker { color: var(--brand-deep); font: 800 9.5px Outfit, sans-serif; letter-spacing: .18em; }
+.ps-cart-bar h2 { margin: 7px 0 0; font-size: clamp(20px, 2.4vw, 27px); letter-spacing: -.04em; }
+.ps-cart-close {
+  flex: none; width: 40px; height: 40px; border: 1px solid var(--hairline-2); border-radius: 12px;
+  background: var(--surface); color: var(--ink-2); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.ps-cart-close:hover { border-color: var(--brand); color: var(--brand-deep); }
+.ps-cart-body { padding: 22px 26px 28px; }
+
+/* ---------------------------------------------------------------- the lines -- */
+.ps-cart-lines { display: grid; gap: 12px; }
+.ps-cart-line { padding: 16px 17px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--surface); }
+.ps-cart-line-top { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.ps-cart-line-top strong { font-size: 14.5px; letter-spacing: -.02em; }
+.ps-cart-line-top span { color: var(--ink-2); font: 700 12px Outfit, sans-serif; }
+.ps-cart-line-sub { margin: 4px 0 0; color: var(--ink-3); font-size: 11.5px; }
+.ps-cart-answers { display: grid; gap: 5px; margin: 12px 0 0; }
+.ps-cart-answers div { display: grid; grid-template-columns: 118px 1fr; gap: 10px; }
+.ps-cart-answers dt { color: var(--ink-3); font: 700 10px Outfit, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+.ps-cart-answers dd { margin: 0; color: var(--ink-2); font-size: 11.5px; line-height: 1.5; }
+.ps-cart-line-actions { display: flex; gap: 14px; margin-top: 10px; }
+.ps-cart-line-actions button { border: 0; background: none; padding: 0; color: var(--ink-3); font: 700 11px Outfit, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ps-cart-line-actions button:hover { color: #e05353; }
+.ps-cart-more {
+  display: inline-flex; align-items: center; gap: 8px; padding: 13px 16px; border: 1px dashed var(--hairline-2);
+  border-radius: 14px; color: var(--ink-2); font: 700 12px Outfit, sans-serif;
+}
+.ps-cart-more:hover { border-color: var(--brand); color: var(--brand-deep); }
+
+.ps-cart-aside {
+  display: grid; gap: 11px; margin-top: 18px; padding: 18px 19px;
+  border: 1px solid var(--hairline-2); border-radius: 18px;
+  background: linear-gradient(160deg, var(--surface), var(--bg));
+}
+.ps-cart-sum { display: flex; align-items: baseline; justify-content: space-between; color: var(--ink-2); font-size: 12.5px; }
+.ps-cart-sum b { color: var(--ink); font-size: 16px; }
+.ps-cart-note, .ps-fine { margin: 0; color: var(--ink-3); font-size: 10.5px; line-height: 1.55; }
+.ps-cart-aside .btn { width: 100%; justify-content: center; }
+.ps-cart-reassure { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 2px 0 0; padding: 0; list-style: none; color: var(--ink-3); font-size: 10px; }
+.ps-cart-reassure li::before { content: "✓"; margin-right: 5px; color: var(--brand); font-weight: 800; }
+
+.ps-cart-empty { display: grid; justify-items: center; gap: 9px; padding: 46px 20px 52px; text-align: center; }
+.ps-cart-empty-mark { color: var(--brand); font-size: 30px; }
+.ps-cart-empty h2 { margin: 0; font-size: 21px; letter-spacing: -.03em; }
+.ps-cart-empty p { max-width: 420px; margin: 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.6; }
+
+/* ----------------------------------------------------------------- checkout -- */
+.ps-checkout-shell { padding-bottom: 22px; }
+.ps-checkout-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 20px 26px 0; }
+.ps-field { display: grid; gap: 6px; }
+.ps-field--wide { grid-column: 1 / -1; }
+.ps-field--tight { margin-top: 12px; }
+.ps-field > span:first-child { color: var(--ink-2); font: 700 11px Outfit, sans-serif; }
+.ps-field em { color: var(--ink-3); font-style: normal; font-weight: 500; margin-left: 4px; }
+.ps-field input, .ps-field textarea {
+  width: 100%; padding: 11px 13px; border: 1px solid var(--hairline-2); border-radius: 11px;
+  background: var(--surface); color: var(--ink); font: 400 13px Outfit, sans-serif;
+}
+.ps-field input:focus, .ps-field textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.ps-cart-error { margin: 14px 26px 0; padding: 10px 12px; border-radius: 10px; background: rgba(224, 83, 83, .12); color: #e05353; font-size: 12px; }
+.ps-checkout-actions { display: flex; align-items: center; gap: 16px; padding: 18px 26px 0; flex-wrap: wrap; }
+
+/* ------------------------------------------------------------------ success -- */
+.ps-success-dialog[open] { display: grid; place-items: center; }
+.ps-success-inner { width: min(560px, 100%); padding: 34px 30px 28px; text-align: center; border: 1px solid var(--hairline-2); border-radius: 24px; background: var(--bg-soft); box-shadow: 0 40px 120px rgba(0,0,0,.6); }
+.ps-success-anim { position: relative; display: grid; place-items: center; width: 108px; height: 108px; margin: 0 auto 14px; }
+.ps-tick { position: relative; z-index: 2; width: 58px; height: 58px; color: var(--brand); }
+.ps-tick circle { stroke-dasharray: 151; stroke-dashoffset: 151; animation: psTick 700ms ease forwards 120ms; }
+.ps-tick path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: psTick 480ms ease forwards 620ms; }
+.ps-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--brand); opacity: 0; animation: psRing 2.4s ease-out infinite; }
+.ps-ring--2 { animation-delay: .8s; }
+.ps-ring--3 { animation-delay: 1.6s; }
+.ps-success-inner h2 { margin: 8px 0 0; font-size: clamp(24px, 3.2vw, 32px); letter-spacing: -.045em; }
+.ps-success-lede { margin: 10px auto 0; max-width: 420px; color: var(--ink-2); font-size: 13px; line-height: 1.65; }
+.ps-success-order { display: grid; gap: 3px; margin: 20px 0 0; padding: 16px; border: 1px dashed var(--hairline-2); border-radius: 15px; background: var(--surface); }
+.ps-success-order span { color: var(--ink-3); font: 700 9.5px Outfit, sans-serif; letter-spacing: .14em; }
+.ps-success-order b { font: 800 22px Outfit, sans-serif; letter-spacing: .02em; color: var(--brand-deep); }
+.ps-success-order small { color: var(--ink-3); font-size: 10.5px; }
+.ps-success-items { display: grid; gap: 1px; margin: 16px 0 0; padding: 0; list-style: none; text-align: left; border: 1px solid var(--hairline); border-radius: 13px; overflow: hidden; }
+.ps-success-items li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 13px; background: var(--surface); font-size: 12px; }
+.ps-success-items li span { color: var(--ink-2); }
+.ps-success-actions { display: flex; flex-direction: column; gap: 9px; margin: 20px 0 12px; }
+.ps-success-actions .btn { justify-content: center; }
+@keyframes psTick { to { stroke-dashoffset: 0; } }
+@keyframes psRing { 0% { transform: scale(.62); opacity: .55; } 100% { transform: scale(1.28); opacity: 0; } }
+
+@media (max-width: 780px) {
+  .ps-cart-bar, .ps-cart-body { padding-inline: 18px; }
+  .ps-checkout-grid { grid-template-columns: 1fr; padding-inline: 18px; }
+  .ps-cart-error, .ps-checkout-actions { padding-inline: 18px; margin-inline: 0; }
+  .ps-cart-answers div { grid-template-columns: 100px 1fr; }
+  .ps-cart-dialog[open] { padding: 0; align-items: end; }
+  .ps-cart-shell { max-height: 92dvh; border-radius: 22px 22px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-ring { animation: none; }
+  .ps-tick circle, .ps-tick path { animation-duration: 1ms; }
+}

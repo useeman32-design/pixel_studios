@@ -4,14 +4,13 @@
   <script>(function(){var t;try{t=localStorage.getItem("ps_theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0c1011" />
-  <title>Sample Profile Library — Pixel Studios</title>
-  <meta name="description" content="Explore 200 fictional business profile concepts across ten industries, with niche-specific page layouts, original sample artwork, and responsive previews." />
+  <title>Profile Library — 20 Personal &amp; 50 Business Profiles | Pixel Studios</title>
+  <meta name="description" content="Two kinds of profile, made to be used: personal profiles with a saveable contact card, and business profiles with home, about, gallery, team, contact and listings tabs. Browse the samples." />
   <link rel="canonical" href="https://pixelstudios.com.ng/profiles/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pixel Studios" />
-  <meta property="og:title" content="Sample Profile Library — Pixel Studios" />
-  <meta property="og:description" content="200 fictional business profile concepts across ten industries. Find a starting point, then tell the studio how you want your own profile to work." />
+  <meta property="og:title" content="Profile Library — Pixel Studios" />
+  <meta property="og:description" content="20 personal profiles and 50 business profiles, each with its own theme and layout. Find a starting point, then tell the studio how yours should work." />
   <meta property="og:url" content="https://pixelstudios.com.ng/profiles/" />
   <meta property="og:image" content="https://pixelstudios.com.ng/assets/img/lockup-light.svg" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -20,12 +19,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/css/style.css?v=2.3" />
-  <link rel="stylesheet" href="profiles.css?v=1.0" />
-  <link rel="stylesheet" href="profiles-designs.css?v=2.0" />
-  <link rel="stylesheet" href="profiles-hero-v2.css?v=1.0" />
+  <link rel="stylesheet" href="../assets/css/profiles-v3.css?v=1.0" />
+  <link rel="stylesheet" href="../assets/css/profiles.css?v=2.0" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23101418'/><g fill='%2300BFB8'><rect x='38' y='12' width='24' height='24' rx='5'/><rect x='12' y='38' width='24' height='24' rx='5'/><rect x='38' y='64' width='24' height='24' rx='5'/><rect x='64' y='38' width='24' height='24' rx='5'/></g></svg>" />
 </head>
 <body class="profile-library-page">
+
   <header class="nav scrolled profile-nav">
     <div class="wrap nav-inner">
       <a href="../" class="brand" aria-label="Pixel Studios home"><span class="logo-pair"><img class="brand-logo" src="../assets/img/lockup-dark.svg" alt="Pixel Studios" /><img class="brand-logo" src="../assets/img/lockup-light.svg" alt="Pixel Studios" /></span></a>
@@ -39,93 +38,126 @@
   </header>
 
   <main>
-    <section class="profile-library-hero">
-      <div class="profile-hero-glow" aria-hidden="true"></div>
-      <div class="wrap profile-hero-inner">
-        <div class="profile-hero-copy">
-          <a class="profile-back-link" href="../#nfc"><span aria-hidden="true">←</span> Smart Cards &amp; business profiles</a>
-          <span class="profile-eyebrow"><span class="eyebrow-dot"></span> PROFILE TEMPLATE LIBRARY</span>
-          <h1>Good profiles start<br />with <span>being understood.</span></h1>
-          <p>Explore 200 fictional profile concepts across 10 industries. Each preview is shaped around what visitors in that niche need to find, with original sample artwork and a different page composition.</p>
-          <div class="profile-hero-actions">
+    <section class="pl-hero">
+      <div class="wrap pl-hero-inner">
+        <div>
+          <span class="pl-eyebrow"><i></i> TWO KINDS OF PROFILE</span>
+          <h1>Your face, or<br />your <em>whole company.</em></h1>
+          <p>A personal profile is a card people can actually use: call, WhatsApp, email, directions, and a contact file they save to their phone in one tap. A business profile is a small site — logo, hero, then home, about, gallery, team, contact and listings.</p>
+          <div class="pl-hero-actions">
             <a class="btn btn-primary" href="discuss.html">Discuss my profile <span aria-hidden="true">→</span></a>
-            <a class="btn profile-hero-quiet" href="#library">Browse the 200 examples</a>
+            <a class="btn btn-ghost" href="#library">Browse every sample</a>
           </div>
-          <div class="profile-hero-proof"><span><strong>200</strong> fictional profile concepts</span><span><strong>10</strong> industries</span><span><strong>50+</strong> page compositions</span></div>
-        </div>
-        <div class="profile-hero-card" aria-hidden="true">
-          <div class="profile-hero-card-top"><span class="mini-mark"><i></i><i></i><i></i><i></i></span><span class="profile-card-live"><i></i> PAGE PREVIEW</span></div>
-          <div class="profile-hero-device">
-            <div class="hero-device-header"><span class="hero-device-logo">C</span><div><b>Cedarstone Realty</b><small>PROPERTY CONSULTANT</small></div><span class="hero-device-menu">···</span></div>
-            <div class="hero-device-photo"><span class="device-photo-orbit"></span><span class="device-photo-house">⌂</span><span class="device-photo-caption">A PLACE FOR WHAT'S NEXT</span></div>
-            <div class="hero-device-title"><span>REAL ESTATE · ABUJA</span><b>Find a place that<br />fits your next chapter.</b><p>Personal guidance for the move ahead.</p><i>Request a viewing&nbsp; →</i></div>
-            <div class="hero-device-bottom"><span>Overview</span><span>Services</span><span>Contact</span></div>
+          <div class="pl-hero-stats">
+            <span><b>20</b> personal profiles</span>
+            <span><b>50</b> business profiles</span>
+            <span><b>20</b> colour themes</span>
+            <span><b>14</b> layouts</span>
           </div>
-          <div class="profile-hero-card-foot"><span>One page. Your story.</span><span>01 / 200</span></div>
         </div>
+
+        <aside class="pl-kind-panel" aria-label="Choose a profile kind">
+          <div class="pl-kind-switch" role="tablist" aria-label="Profile kind">
+            <button type="button" role="tab" data-kind-tab="personal" aria-selected="true">
+              Personal profiles
+              <small>Name, rank, listings, contact card</small>
+            </button>
+            <button type="button" role="tab" data-kind-tab="business" aria-selected="false">
+              Business profiles
+              <small>Logo, hero, six tabs</small>
+            </button>
+          </div>
+          <p class="pl-kind-note" id="profileKindNote">A personal profile: your face, your rank, what you do, your listings and your contact card.</p>
+          <div class="pl-kind-counts">
+            <div><b id="profileTotal">20</b><span id="profileKindLabel">in this set</span></div>
+            <div><b id="profileResultCount">20</b><span>matching filters</span></div>
+          </div>
+        </aside>
       </div>
-      <div class="profile-hero-edge"><div class="wrap"><span>BUILT FOR BUSINESSES THAT ARE READY TO BE FOUND</span><span>Fictional demo concepts · No real clients or endorsements</span></div></div>
     </section>
 
-    <section class="profile-library-section" aria-labelledby="libraryHeading">
+    <section class="pl-section" id="library">
       <div class="wrap">
-        <div class="library-heading-row">
-          <div><span class="profile-section-kicker">FIND YOUR STARTING POINT</span><h2 id="libraryHeading">Browse the library</h2><p>Filter by industry or search for a name, service, role or city.</p></div>
-          <div class="library-stat"><span class="library-stat-icon" aria-hidden="true">✳</span><span><strong id="profileResultCount">200</strong><small>profile concepts</small></span></div>
+        <div class="pl-toolbar">
+          <div class="pl-search-row">
+            <label class="pl-search" for="profileSearch">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+              <input id="profileSearch" type="search" placeholder="Search a name, role, service or city" autocomplete="off" />
+            </label>
+            <button class="pl-chip" id="clearProfileSearch" type="button">Clear</button>
+          </div>
+          <div class="pl-chips" id="profileFilters" role="group" aria-label="Filter by theme"></div>
+          <div class="pl-results"><span id="profileResultsText" role="status" aria-live="polite">Showing 20 personal profiles</span><span>Choose a card to open its sample page <span aria-hidden="true">↘</span></span></div>
         </div>
 
-        <div class="profile-search-row">
-          <label class="profile-search" for="profileSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="profileSearch" type="search" placeholder="Search business, service, owner or city" autocomplete="off" /><kbd>/</kbd></label>
-          <button class="profile-clear-search" id="clearProfileSearch" type="button" hidden>Clear search <span aria-hidden="true">×</span></button>
+        <div class="pl-grid" id="profileGrid"></div>
+        <div class="pl-empty" id="profileEmpty" hidden>
+          <h3>Nothing matches that yet</h3>
+          <p>Try another name, role, service, city or theme.</p>
+          <button class="btn btn-ghost" id="resetProfileFilters" type="button">Show every profile</button>
         </div>
-        <div class="profile-filters-wrap">
-          <div class="profile-filter-head"><span>INDUSTRY</span><span id="filterHint">Showing every concept</span></div>
-          <div class="profile-filter-list" id="profileFilters" role="group" aria-label="Filter profile concepts by industry"></div>
-        </div>
-        <div class="profile-results-bar"><span id="profileResultsText" role="status" aria-live="polite">Showing all 200 concepts</span><span>Choose any card to explore its sample page <span aria-hidden="true">↘</span></span></div>
-        <div class="profile-grid" id="profileGrid"></div>
-        <div class="profile-empty" id="profileEmpty" hidden><div class="empty-search-mark" aria-hidden="true">⌕</div><h3>No matching profiles yet</h3><p>Try another name, service, city or industry.</p><button class="btn btn-ghost" id="resetProfileFilters" type="button">Show all 200 profiles</button></div>
       </div>
     </section>
 
-    <section class="profile-library-note">
-      <div class="wrap profile-note-card"><div class="profile-note-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4M12 16h.01"/></svg></div><div><span>PLEASE NOTE</span><h2>Every name and page here is a fictional concept.</h2><p>These examples are original demonstration content—not Pixel Studios clients, testimonials, verified businesses, completed projects or contact details. Replace sample copy, images, credentials, locations and calls to action with approved information before publishing.</p></div><a class="btn btn-primary" href="discuss.html">Plan my profile <span aria-hidden="true">→</span></a></div>
+    <section class="pl-section" style="padding-top:0;">
+      <div class="wrap">
+        <div class="profile-note-card">
+          <div class="profile-note-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4M12 16h.01"/></svg></div>
+          <div><span>PLEASE NOTE</span><h2>Every name, number and page here is a fictional sample.</h2><p>These are original demonstration profiles — not Pixel Studios clients, testimonials or verified businesses. Replace the photos, owners, addresses and prices with approved information before publishing.</p></div>
+          <a class="btn btn-primary" href="discuss.html">Plan my profile <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="profile-footer"><div class="wrap"><a href="../" class="brand" aria-label="Pixel Studios home"><span class="logo-pair"><img class="brand-logo" src="../assets/img/lockup-dark.svg" alt="Pixel Studios" /><img class="brand-logo" src="../assets/img/lockup-light.svg" alt="Pixel Studios" /></span></a><span>© <span id="profileYear"></span> Pixel Studios · Sample profile library</span><a href="../#nfc">Explore Smart Cards <span aria-hidden="true">→</span></a></div></footer>
+  <footer class="profile-footer"><div class="wrap"><a href="../" class="brand" aria-label="Pixel Studios home"><span class="logo-pair"><img class="brand-logo" src="../assets/img/lockup-dark.svg" alt="Pixel Studios" /><img class="brand-logo" src="../assets/img/lockup-light.svg" alt="Pixel Studios" /></span></a><span>© <span id="profileYear"></span> Pixel Studios · Profile library</span><a href="../#nfc">Explore Smart Cards <span aria-hidden="true">→</span></a></div></footer>
 
   <dialog class="profile-preview-dialog" id="profilePreview" aria-labelledby="previewBrandName">
     <div class="profile-preview-shell">
       <header class="profile-preview-toolbar">
         <div class="preview-toolbar-brand"><span class="mini-mark"><i></i><i></i><i></i><i></i></span><div><strong>PIXEL STUDIOS</strong><small>PROFILE SAMPLE ROOM</small></div></div>
-        <div class="preview-toolbar-actions"><div class="preview-size-switch" role="group" aria-label="Preview size"><button type="button" data-preview-size="mobile" aria-label="Mobile preview" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><span>Mobile</span></button><button type="button" data-preview-size="desktop" aria-label="Desktop preview" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3" width="19" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Desktop</span></button></div><button type="button" class="preview-motion-toggle" id="previewMotionToggle" data-motion-toggle aria-pressed="true" aria-label="Motion on — turn sample animations off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg><span data-motion-label>Motion on</span></button><button type="button" class="preview-link-button" id="copyProfileLink" aria-label="Copy link to this profile preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3A5 5 0 0 0 13.4 3L11.7 4.7M14 11a5 5 0 0 0-7.5-.5l-3 3A5 5 0 0 0 10.6 21l1.7-1.7"/></svg><span>Copy link</span></button><button class="preview-close" type="button" data-close-preview aria-label="Close page preview">×</button></div>
+        <div class="preview-toolbar-actions">
+          <div class="preview-size-switch" role="group" aria-label="Preview size">
+            <button type="button" data-preview-size="mobile" aria-pressed="true"><span>Mobile</span></button>
+            <button type="button" data-preview-size="desktop" aria-pressed="false"><span>Desktop</span></button>
+          </div>
+          <button class="preview-close" type="button" data-close-preview aria-label="Close page preview">×</button>
+        </div>
       </header>
       <div class="profile-preview-body">
-        <section class="preview-stage" aria-label="Sample business profile page preview">
-          <div class="preview-stage-top"><span><i></i><i></i><i></i></span><span class="preview-page-address">sample.example/<b id="previewSlug">cedarstone-realty</b></span><span class="preview-mobile-label">RESPONSIVE SAMPLE</span></div>
+        <section class="preview-stage" aria-label="Sample profile page preview">
+          <div class="preview-stage-top"><span><i></i><i></i><i></i></span><span class="preview-page-address">pixelstudios.com.ng/card/<b id="previewSlug">sample</b></span><span class="preview-mobile-label">RESPONSIVE SAMPLE</span></div>
           <div class="preview-window is-mobile" id="previewWindow"><div class="preview-page" id="profilePageLive"></div></div>
         </section>
         <aside class="preview-sidebar">
-          <div class="preview-sidebar-top"><span class="preview-number" id="previewNumber">PROFILE CONCEPT 001 / 200</span><span class="fictional-tag"><i></i> FICTIONAL</span></div>
-          <div class="preview-brand-block"><div class="preview-brand-logo" id="previewBrandLogo"></div><div><span id="previewCategory">PROPERTY &amp; BUILT ENVIRONMENT</span><h2 id="previewBrandName">Cedarstone Realty</h2></div></div>
+          <div class="preview-sidebar-top"><span class="preview-number" id="previewNumber">PROFILE 01 / 70</span><span class="fictional-tag"><i></i> FICTIONAL</span></div>
+          <div class="preview-brand-block"><div class="preview-brand-logo" id="previewBrandLogo"></div><div><span id="previewCategory">DESIGN</span><h2 id="previewBrandName">Sample</h2></div></div>
           <p class="preview-tagline" id="previewTagline"></p>
           <div class="preview-rule"></div>
-          <div class="preview-details-list"><div><span>Owner profile</span><strong id="previewOwner"></strong><small id="previewRole"></small></div><div><span>Sample location</span><strong id="previewCity"></strong></div><div><span>Distinct layout</span><strong id="previewPageStructure">Niche-specific sample design</strong></div></div>
+          <div class="preview-details-list">
+            <div><span>Owner profile</span><strong id="previewOwner"></strong><small id="previewRole"></small></div>
+            <div><span>Sample location</span><strong id="previewCity"></strong></div>
+            <div><span>Theme &amp; layout</span><strong id="previewPageStructure"></strong></div>
+          </div>
           <div class="preview-focus-summary"><span>DESIGNED AROUND VISITOR NEEDS</span><p id="previewLayoutFocus"></p></div>
           <div class="preview-page-controls"><span>PAGE PREVIEW</span><div id="previewPageTabs" role="tablist" aria-label="Preview profile pages"></div></div>
           <div class="preview-sidebar-note" id="previewSidebarNote"></div>
-          <div class="preview-sidebar-actions"><a class="btn btn-primary" id="previewDiscussLink" href="discuss.html">Discuss a similar profile <span aria-hidden="true">→</span></a><button type="button" class="preview-close-secondary" data-close-preview>Back to library</button></div>
+          <div class="preview-sidebar-actions">
+            <a class="btn btn-primary" id="previewDiscussLink" href="discuss.html">Discuss a similar profile <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" id="previewSaveContact" href="#" hidden>Save this contact</a>
+            <button type="button" class="preview-close-secondary" data-close-preview>Back to library</button>
+          </div>
         </aside>
       </div>
-      <div class="preview-toast" id="previewToast" role="status" aria-live="polite"></div>
     </div>
   </dialog>
 
   <script src="../assets/js/theme.js?v=2.0"></script>
-  <script src="../assets/js/profile-templates.js?v=1.0"></script>
-  <script src="../assets/js/profile-expansion.js?v=2.0"></script>
-  <script src="profiles-hero-v2.js?v=1.0"></script>
-  <script src="profiles.js?v=2.0"></script>
+  <script src="../assets/js/pixel-api.js?v=2.0"></script>
+  <script src="../assets/js/store-cart.js?v=1.0"></script>
+  <script src="../assets/js/cart-ui.js?v=1.0"></script>
+  <script src="../assets/js/profile-data.js?v=1.0"></script>
+  <script src="../assets/js/profile-render.js?v=1.0"></script>
+  <script src="profiles-library.js?v=1.0"></script>
 </body>
 </html>

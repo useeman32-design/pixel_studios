@@ -20,8 +20,9 @@
      they were looking at, so the brief starts already half-filled. */
   var params = new URLSearchParams(window.location.search);
   var concept = params.get('concept') || '';
-  var conceptBrand = params.get('brand') || '';
-  var conceptFamily = params.get('family') || '';
+  var conceptBrand = params.get('brand') || concept || '';
+  var conceptFamily = params.get('family') || [params.get('theme'), params.get('layout')].filter(Boolean).join(' · ');
+  var conceptType = params.get('type') || '';
   if (conceptBrand) {
     var note = document.getElementById('conceptNote');
     if (note) {
@@ -78,8 +79,37 @@
   });
   form.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'sections') paintPreview();
+    if (e.target && e.target.name === 'profileType') paintType();
   });
+
+  /* The two kinds ask for slightly different things, so the form says so. */
+  function paintType() {
+    var picked = form.querySelector('input[name="profileType"]:checked');
+    var kind = picked ? picked.value : 'Personal profile';
+    var personal = kind === 'Personal profile';
+    var label = document.getElementById('businessLabel');
+    if (label) label.innerHTML = personal ? 'Business name <em>required</em>' : 'Company name <em>required</em>';
+    var note = document.getElementById('typeNote');
+    if (note) {
+      note.textContent = personal
+        ? 'A personal profile leads with your picture, rank and business name, then your listings, hours and a contact card visitors can save to their phone.'
+        : 'A business profile leads with a logo and a hero image, then home, about, gallery, team, contact and listings as tabs.';
+    }
+    var pvNote = document.getElementById('previewNote');
+    if (pvNote) {
+      pvNote.textContent = personal
+        ? 'Personal profiles put the person first — picture, rank, business name, a save-contact button, listings, hours and office. Your words replace every grey area.'
+        : 'Business profiles put the company first — logo and hero image, then six tabs. Your photos, logo and copy replace every grey area.';
+    }
+    if (pvRole) {
+      pvRole.textContent = personal
+        ? (form.elements.role.value.trim() || 'Your role · your business')
+        : (form.elements.role.value.trim() || 'What you do · where you are');
+    }
+  }
+
   paintPreview();
+  paintType();
 
   /* ------------------------------------------------------------ submit -- */
   function collect() {
@@ -141,6 +171,7 @@
         answers: {
           business: v.business,
           name: v.name,
+          profileType: v.profileType || 'Personal profile',
           role: v.role || '',
           sections: v.sections || '',
           look: v.look || '',

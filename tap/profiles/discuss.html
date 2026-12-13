@@ -124,9 +124,17 @@
             </div>
           </div>
           <form class="brief-form" id="profileBrief" novalidate>
+            <fieldset class="brief-field brief-chips profile-type-choice">
+              <legend>Which kind of profile is this?</legend>
+              <div class="chip-wrap">
+                <label class="chip"><input type="radio" name="profileType" value="Personal profile" checked><span>Personal profile</span></label>
+                <label class="chip"><input type="radio" name="profileType" value="Business profile"><span>Business profile</span></label>
+              </div>
+              <p class="type-note" id="typeNote" style="margin:8px 0 0;color:var(--ink-3);font-size:11px;line-height:1.5;">A personal profile leads with your picture, rank and business name, then your listings, hours and a contact card visitors can save to their phone.</p>
+            </fieldset>
             <div class="form-two">
               <label class="brief-field"><span>Your name <em>required</em></span><input name="name" type="text" autocomplete="name" required placeholder="Full name"></label>
-              <label class="brief-field"><span>Business name <em>required</em></span><input name="business" type="text" autocomplete="organization" required placeholder="e.g. Aurelia Homes"></label>
+              <label class="brief-field"><span id="businessLabel">Business name <em>required</em></span><input name="business" type="text" autocomplete="organization" required placeholder="e.g. Aurelia Homes"></label>
             </div>
             <div class="form-two">
               <label class="brief-field"><span>Email <em>required</em></span><input name="email" type="email" autocomplete="email" required placeholder="you@business.com"></label>
@@ -199,13 +207,17 @@
             </div>
           </div>
         </div>
-        <p class="preview-note">This is the skeleton we start from — your photo, your words and your colours replace every grey area. We build the real page from your answers on the left.</p>
+        <p class="preview-note" id="previewNote">This is the skeleton we start from — your photo, your words and your colours replace every grey area. We build the real page from your answers on the left.</p>
       </aside>
     </div>
   </main>
 
   <script src="../assets/js/theme.js?v=2.0"></script>
   <script src="../assets/js/pixel-api.js?v=2.0"></script>
-  <script src="../assets/js/profile-brief.js?v=1.0"></script>
+  <script src="../assets/js/store-cart.js?v=1.0"></script>
+  <script src="../assets/js/cart-ui.js?v=1.0"></script>
+  <script src="../assets/js/profile-data.js?v=1.0"></script>
+  <script src="../assets/js/profile-render.js?v=1.0"></script>
+  <script src="../assets/js/profile-brief.js?v=1.1"></script>
 </body>
 </html>
