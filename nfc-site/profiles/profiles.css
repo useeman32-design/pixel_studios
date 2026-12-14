@@ -18,7 +18,30 @@
 .profile-nav .nav-cta { display: flex; align-items: center; gap: 9px; }
 .profile-nav .nav-cta .btn { min-height: 43px; padding: 10px 16px; font-size: 12px; }
 .profile-nav .nav-cta .theme-toggle { width: 40px; height: 40px; }
-.profile-nav .nav-cart { min-height: 43px; padding: 8px 13px; }
+.profile-nav .nav-cart {
+  min-height: 43px; height: 43px; padding: 0 14px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  border: 1px solid var(--hairline-2); background: transparent; color: var(--ink);
+  font: 700 12px Outfit, sans-serif; flex: none;
+}
+.profile-nav .nav-cart span { display: inline; }
+.profile-nav .nav-cart b {
+  display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 999px; background: var(--brand); color: #04211f; font: 800 10px Outfit, sans-serif;
+}
+.profile-nav .nav-cart:hover { border-color: var(--brand); }
+.profile-nav .nav-cart svg { width: 16px; height: 16px; }
+/* Below 900px the word "Cart" costs more room than it is worth: keep the icon
+   and the count, drop the label. */
+@media (max-width: 900px) {
+  .profile-nav .nav-cart span { display: none; }
+  .profile-nav .nav-cart { padding: 0 11px; gap: 5px; }
+}
+@media (max-width: 640px) {
+  .profile-nav .nav-cta { gap: 7px; }
+  .profile-nav .nav-cta .theme-toggle { display: none; }
+  .profile-nav .nav-cta .profile-nav-cta { min-height: 40px; padding: 8px 13px; font-size: 11.5px; }
+}
 
 /* the note card under the grid */
 .profile-note-card { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 23px 26px; border: 1px solid rgba(0, 191, 184, .2); border-radius: 20px; background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--brand) 6%, var(--surface))); }
@@ -131,11 +154,21 @@
   .profile-note-card { grid-template-columns: 1fr; }
   .profile-note-card > .btn { justify-self: start; }
 }
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .profile-nav-trail { display: none; }
   .profile-nav .nav-cta .profile-nav-back { display: none; }
   .preview-window { height: auto; max-height: 60dvh; }
   .preview-sidebar { max-height: 34dvh; }
+}
+@media (max-width: 520px) {
+  .profile-nav .nav-inner { height: 62px; gap: 8px; }
+  .profile-nav .brand-logo { height: 25px; }
+  .profile-nav .nav-cta .profile-nav-cta { min-height: 38px; padding: 7px 12px; font-size: 11px; }
+  .profile-nav .nav-cart { min-height: 38px; height: 38px; padding: 0 10px; }
+  .profile-preview-toolbar { min-height: 58px; padding: 8px 13px; }
+  .preview-toolbar-brand small { display: none; }
+  .preview-size-switch button { padding: 6px 9px; font-size: 8.5px; }
+  .preview-close { width: 36px; height: 36px; font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .preview-window { transition: none; }

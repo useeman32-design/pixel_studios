@@ -49,6 +49,15 @@
     '</figure>';
   }
 
+  /* A gallery tile: the same picture, but with the "add yours" affordance in the
+     middle rather than a pill that covers the artwork. */
+  function tile(src, caption) {
+    return '<figure class="pp-photo pp-photo--tile">' +
+      '<img src="' + esc(src) + '" alt="' + esc(caption) + '" loading="lazy" />' +
+      '<figcaption><span aria-hidden="true">＋</span>' + esc(caption) + '</figcaption>' +
+    '</figure>';
+  }
+
   function socialRow(handles) {
     var keys = Object.keys(handles || {});
     if (!keys.length) return '';
@@ -75,7 +84,7 @@
 
   function galleryGrid(keys, label) {
     return '<div class="pp-gallery">' + (keys || []).map(function (k, i) {
-      return photo(art(k), (label || 'Add your own photo') + ' · ' + (i + 1), 'pp-photo--wide');
+      return tile(art(k), 'Add your photo');
     }).join('') + '</div>';
   }
 
@@ -83,12 +92,12 @@
   function personalHero(p) {
     return '<header class="pp-hero pp-hero--personal">' +
       '<div class="pp-hero-photo">' +
-        photo(art(p.art), 'Add your picture', 'pp-photo--portrait') +
-        '<span class="pp-rank">' + esc(p.rank) + '</span>' +
+        photo(art(p.art), 'Your photo goes here', 'pp-photo--portrait') +
       '</div>' +
       '<div class="pp-hero-copy">' +
         '<span class="pp-kicker">' + esc(p.category) + ' · ' + esc(p.city) + '</span>' +
         '<h1>' + esc(p.name) + '</h1>' +
+        '<span class="pp-rank">' + esc(p.rank) + '</span>' +
         '<p class="pp-role">' + esc(p.role) + ' <span aria-hidden="true">·</span> ' + esc(p.business) + '</p>' +
         '<p class="pp-tagline">' + esc(p.tagline) + '</p>' +
         '<div class="pp-hero-actions">' +
@@ -203,8 +212,10 @@
     } else if (t === 'team') {
       body = '<section class="pp-section pp-section--first"><span class="pp-kicker">TEAM</span><h2>The people you will deal with</h2>' +
         '<div class="pp-team">' + (p.team || []).map(function (m) {
-          return '<article class="pp-member">' + photo(art(m.art || 'portrait'), 'Add photo', 'pp-photo--avatar') +
-            '<strong>' + esc(m.name) + '</strong><span>' + esc(m.role) + '</span></article>';
+          return '<article class="pp-member">' +
+            '<span class="pp-avatar"><img src="' + esc(art(m.art || 'portrait')) + '" alt="" loading="lazy" /></span>' +
+            '<span class="pp-member-copy"><strong>' + esc(m.name) + '</strong><small>' + esc(m.role) + '</small></span>' +
+          '</article>';
         }).join('') + '</div></section>';
     } else if (t === 'contact') {
       body = '<section class="pp-section pp-section--first pp-contact">' +

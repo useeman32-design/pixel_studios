@@ -13,7 +13,9 @@
   font: 700 14px Outfit, sans-serif; letter-spacing: -.01em;
   transition: background .2s, border-color .2s, color .2s;
 }
-.nav-cart svg { width: 18px; height: 18px; }
+.nav-cart { white-space: nowrap; flex: none; }
+.nav-cart svg { width: 18px; height: 18px; flex: none; }
+.nav-cart span { display: inline; }
 .nav-cart:hover, .nav-cart:focus-visible { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-deep); }
 .nav-cart b {
   min-width: 20px; height: 20px; display: grid; place-items: center; padding: 0 5px;

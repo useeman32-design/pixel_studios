@@ -105,6 +105,8 @@ const biz = P.business[0];
 const bHome = R.page(biz, { tab: 'home' });
 check(/pp-hero--business/.test(bHome), 'a business profile renders the business hero');
 check(/pp-photo--banner/.test(bHome) && /Hero image goes here/.test(bHome), 'the hero field is a labelled image slot');
+check(/Your photo goes here/.test(R.page(person, {})), 'the personal photo is a labelled image slot');
+check(/Add your photo/.test(R.page(person, {})), 'every gallery tile invites the owner to add a photo');
 check(/pp-logo/.test(bHome), 'the logo field renders');
 check((bHome.match(/data-pp-tab=/g) || []).length === 6, 'exactly six tabs', String((bHome.match(/data-pp-tab=/g) || []).length));
 ['home', 'about', 'gallery', 'team', 'contact', 'listings'].forEach(t => {
